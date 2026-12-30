@@ -34,13 +34,20 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Tons escolhidos** (grafia com menos acidentes): maiores C, D♭, D, E♭, E, F, F♯, G, A♭, A, B♭, B; menores C, C♯, D, E♭, E, F, F♯, G, G♯, A, B♭, B.
 - **Testes automáticos** conferem os 12 tons nas três escalas, incluindo a grafia (Si♭ em Fá maior, Mi♯ em Fá♯ maior). Eles rodam antes de cada publicação; se falharem, o site não é atualizado.
 
+### Som (Etapa 2)
+
+- **Violão de náilon** do banco de sons FluidR3 (licença MIT), carregado pela biblioteca `smplr` na primeira vez que algo toca. Se não carregar em 10 segundos (sem internet, por exemplo), entra um **som sintetizado** de corda dedilhada, e a tela avisa qual está em uso.
+- **Disposição dos acordes como no violão:** fundamental no baixo (entre Mi2 e Ré♯3) e as outras notas por cima, com um pequeno atraso entre elas, como numa batida.
+- **Cadência de referência:** I – IV – V7 – I. No tom menor o V7 vem do menor harmônico (Am – Dm – E7 – Am).
+- **Celular:** o áudio só é liberado depois de um toque na tela; no iPhone pedimos ao Safari para tratar o som como mídia, para tocar mesmo no modo silencioso (iOS 16.4 ou mais novo).
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
 
 - [x] **Etapa 0 — Esqueleto no ar.** Projeto criado e publicado no GitHub Pages.
 - [x] **Etapa 1 — Motor do campo harmônico.** Tom → 7 acordes com graus, maior e menor, 12 tons, com testes de grafia.
-- [ ] **Etapa 2 — Som.** Tocar acorde com timbre de violão e a cadência de referência I–IV–V–I.
+- [x] **Etapa 2 — Som.** Tocar acorde com timbre de violão e a cadência de referência I–IV–V–I.
 - [ ] **Etapa 3 — Primeiro treino.** Tom aleatório → cadência → acorde → você escolhe o grau. Nível 1: só I, IV, V.
 - [ ] **Etapa 4 — Progressões do samba.** I–VIm–IIm–V7, V7 do IV, II7–V7, ida ao relativo menor.
 - [ ] **Etapa 5 — Desenho dos acordes.** Violão e cavaquinho (afinação Ré-Sol-Si-Ré).

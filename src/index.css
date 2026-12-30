@@ -120,3 +120,45 @@ select {
 .funcao-dominante .funcao { color: #a23b2a; }
 
 .escala { margin: 0.75rem 0 0; font-size: 0.85rem; color: #6b6b63; }
+
+.botao-principal {
+  display: block;
+  width: 100%;
+  margin: 0.25rem 0 0.4rem;
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #1f3a2e;
+  color: #f6f1e7;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao-principal:active { transform: scale(0.98); }
+
+.aviso-som { margin: 0 0 0.5rem; font-size: 0.8rem; color: #6b6b63; min-height: 1.2em; }
+
+.campo .ouvir { width: 2.75rem; text-align: right; }
+
+.botao-ouvir {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid #d8d1c2;
+  border-radius: 999px;
+  background: #fbf9f4;
+  color: #1f3a2e;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.botao-ouvir:active { background: #1f3a2e; color: #f6f1e7; }
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
