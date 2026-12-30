@@ -1,0 +1,59 @@
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1d1d1b;
+  background: #f6f1e7;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.pagina {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.selo {
+  display: inline-block;
+  margin: 0;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: #1f3a2e;
+  color: #f6f1e7;
+  font-size: 0.85rem;
+}
+
+h1 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1.9rem;
+  line-height: 1.15;
+  color: #1f3a2e;
+}
+
+.subtitulo { margin: 0 0 1.5rem; color: #4a4a44; }
+
+.cartao {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+.cartao h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+
+.etapas { list-style: none; margin: 0; padding: 0; }
+
+.etapas li {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid #eee8dc;
+  color: #6b6b63;
+}
+
+.etapas li:last-child { border-bottom: 0; }
+
+.etapas li.feita { color: #1f3a2e; font-weight: 600; }

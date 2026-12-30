@@ -1,0 +1,47 @@
+# Decisões do projeto
+
+Registro do que foi decidido e **por quê**, para não precisar rediscutir depois.
+
+## Objetivo
+
+App para treinar o ouvido e tirar músicas de roda de samba no violão e no cavaquinho, reconhecendo a **função de cada acorde no campo harmônico** (I, IIm, V7, VIm…), em qualquer tom.
+
+**Escopo da primeira versão: opção A.** O app toca um acorde ou uma progressão e você responde qual é o grau.
+Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analisar uma música gravada).
+
+## Premissas
+
+- Só uma pessoa usa, como ferramenta pessoal de estudo.
+- Uso principal no celular, com o instrumento na mão.
+- Sem prazo; o app vai sendo construído aos poucos, aprendendo junto.
+
+## Decisões
+
+| Decisão | Escolha | Por quê | Reversível? |
+|---|---|---|---|
+| Tipo de app | Site instalável (PWA) | Abre por link no celular, pode ir para a tela inicial e funcionar sem internet; não precisa de loja | Médio |
+| Código | TypeScript + React + Vite | Muito material de estudo; os tipos acusam erros na teoria musical antes de rodar | Médio |
+| Som | Amostras gravadas de violão (ex.: `smplr`), com som sintetizado de reserva | Treinar com timbre real de instrumento | Fácil |
+| Teoria musical | Tonal.js para notas e intervalos; campo harmônico, graus e progressões escritos no projeto | Grafia certa (Si♭, não Lá♯) e o coração do app fica sob nosso controle | Médio |
+| Progresso | Salvo no próprio navegador (`localStorage`) | Sem servidor, sem login, sem custo | Fácil |
+| Hospedagem | GitHub Pages | Gratuito, publicação automática a cada push | Fácil |
+
+**Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
+
+## Plano por etapas
+
+- [x] **Etapa 0 — Esqueleto no ar.** Projeto criado e publicado no GitHub Pages.
+- [ ] **Etapa 1 — Motor do campo harmônico.** Tom → 7 acordes com graus, maior e menor, 12 tons, com testes de grafia.
+- [ ] **Etapa 2 — Som.** Tocar acorde com timbre de violão e a cadência de referência I–IV–V–I.
+- [ ] **Etapa 3 — Primeiro treino.** Tom aleatório → cadência → acorde → você escolhe o grau. Nível 1: só I, IV, V.
+- [ ] **Etapa 4 — Progressões do samba.** I–VIm–IIm–V7, V7 do IV, II7–V7, ida ao relativo menor.
+- [ ] **Etapa 5 — Desenho dos acordes.** Violão e cavaquinho (afinação Ré-Sol-Si-Ré).
+- [ ] **Etapa 6 — Progresso e offline.** Acertos por grau salvos; app instalável e funcionando no modo avião.
+
+## Riscos e pontos de atenção
+
+1. **Som no iPhone:** o modo silencioso pode cortar o áudio da web. Testar na Etapa 2.
+2. **Licença das amostras de violão:** usar apenas sons de uso livre.
+3. **Grafia das notas:** grafia errada ensina errado. Os testes da Etapa 1 cobrem isso.
+4. **Crescer o escopo cedo demais:** microfone e análise de música só depois da Etapa 6.
+5. **Acordes do cavaquinho:** posições vêm de uma tabela revisada à mão, não geradas automaticamente.
