@@ -22,7 +22,10 @@ Depois abra o endereço que aparecer no terminal (normalmente `http://localhost:
 
 ## Publicação
 
-A cada push na branch `main`, o GitHub Actions gera o site e publica no GitHub Pages (`.github/workflows/deploy.yml`).
+Há duas formas configuradas; as duas rodam os testes antes e só publicam se eles passarem:
+
+- **Netlify** (`netlify.toml`): conecte o repositório no Netlify e ele publica a cada push na `main`.
+- **GitHub Pages** (`.github/workflows/deploy.yml`): o GitHub Actions publica a cada push na `main`.
 
 ## Testes
 

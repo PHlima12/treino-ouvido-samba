@@ -1,0 +1,8 @@
+# Publicação no Netlify (alternativa ao GitHub Pages).
+# O Netlify lê este arquivo sozinho: não precisa configurar nada na tela dele.
+[build]
+  command = "npm test && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

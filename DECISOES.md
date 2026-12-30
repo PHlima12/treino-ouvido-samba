@@ -24,7 +24,7 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 | Som | Amostras gravadas de violão (ex.: `smplr`), com som sintetizado de reserva | Treinar com timbre real de instrumento | Fácil |
 | Teoria musical | Tonal.js para notas e intervalos; campo harmônico, graus e progressões escritos no projeto | Grafia certa (Si♭, não Lá♯) e o coração do app fica sob nosso controle | Médio |
 | Progresso | Salvo no próprio navegador (`localStorage`) | Sem servidor, sem login, sem custo | Fácil |
-| Hospedagem | GitHub Pages | Gratuito, publicação automática a cada push | Fácil |
+| Hospedagem | Netlify (GitHub Pages continua configurado) | Gratuito, publica a cada push. Entrou porque as publicações pelo GitHub Actions ficaram presas na fila sem máquina para rodar | Fácil |
 
 ### Teoria: como o campo harmônico é calculado (Etapa 1)
 
