@@ -620,6 +620,7 @@ export default function CantoView() {
                 aoMudarLetra={setLetra}
                 ajustes={ajustesDaCifra}
                 aoMudarAjustes={setAjustesDaCifra}
+                gravacao={gravacao}
               />
 
               {gravacao && (

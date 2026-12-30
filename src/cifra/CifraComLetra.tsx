@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import type { NotaCantada } from '../canto/notasDoCanto'
 import { montarCifra, type LinhaDaCifra, type TrechoComAcorde } from './cifra'
 import type { AjustesDaCifra } from '../musicas/musicas'
+import { escreverLetra } from '../letra/letraAutomatica'
 
 function LinhaDeAcordes({
   linha,
@@ -42,6 +43,7 @@ export default function CifraComLetra({
   aoMudarLetra,
   ajustes,
   aoMudarAjustes,
+  gravacao,
 }: {
   notas: NotaCantada[]
   trechos: TrechoComAcorde[]
@@ -50,7 +52,35 @@ export default function CifraComLetra({
   aoMudarLetra: (letra: string) => void
   ajustes: AjustesDaCifra
   aoMudarAjustes: (ajustes: AjustesDaCifra) => void
+  /** Gravação da voz, para o app tentar escrever a letra sozinho. */
+  gravacao: Blob | null
 }) {
+  const [automatica, setAutomatica] = useState<
+    { tipo: 'parado' } | { tipo: 'baixando'; progresso: number } | { tipo: 'escrevendo' } | { tipo: 'erro'; mensagem: string }
+  >({ tipo: 'parado' })
+
+  async function escreverParaMim() {
+    if (!gravacao) return
+    if (letra.trim() && !window.confirm('Trocar a letra que está na caixa pela que o app escrever?')) return
+    setAutomatica({ tipo: 'baixando', progresso: 0 })
+    try {
+      const texto = await escreverLetra(gravacao, (s) => setAutomatica(s))
+      if (texto.trim()) aoMudarLetra(texto)
+      setAutomatica(
+        texto.trim()
+          ? { tipo: 'parado' }
+          : { tipo: 'erro', mensagem: 'Não consegui entender a letra. Tente gravar mais perto do celular.' },
+      )
+    } catch (e) {
+      setAutomatica({
+        tipo: 'erro',
+        mensagem: navigator.onLine
+          ? `Não foi possível escrever a letra (${e instanceof Error ? e.message : 'erro'}).`
+          : 'Na primeira vez é preciso internet para baixar o reconhecedor de voz.',
+      })
+    }
+  }
+
   const [selecionado, setSelecionado] = useState<number | null>(null)
   const [copiado, setCopiado] = useState(false)
 
@@ -91,6 +121,31 @@ export default function CifraComLetra({
       <label className="rotulo-letra" htmlFor="letra">
         Cole ou digite a letra do que você cantou. Cada linha da letra vira uma linha da cifra.
       </label>
+      {gravacao && (
+        <div className="letra-automatica">
+          <button
+            type="button"
+            className="botao-secundario largura-total"
+            onClick={escreverParaMim}
+            disabled={automatica.tipo === 'baixando' || automatica.tipo === 'escrevendo'}
+          >
+            {automatica.tipo === 'baixando'
+              ? `Baixando o reconhecedor de voz… ${Math.round(automatica.progresso * 100)}%`
+              : automatica.tipo === 'escrevendo'
+                ? 'Escrevendo a letra… (pode levar um minuto)'
+                : '✨ Escrever a letra para mim (rascunho)'}
+          </button>
+          <p className="explicacao pequena">
+            O app tenta reconhecer a letra cantada, aqui no celular. Na primeira vez baixa o reconhecedor (uns 80 MB,
+            melhor no Wi-Fi). Canto confunde o reconhecedor: confira e corrija a letra.
+          </p>
+          {automatica.tipo === 'erro' && (
+            <p className="erro" role="alert">
+              {automatica.mensagem}
+            </p>
+          )}
+        </div>
+      )}
       <textarea
         id="letra"
         className="caixa-letra"

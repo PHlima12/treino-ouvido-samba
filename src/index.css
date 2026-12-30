@@ -630,3 +630,7 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
 .legenda-notas { display: flex; flex-direction: column; gap: 0.2rem; margin: 0 0 0.5rem; font-size: 0.8rem; color: #6b6b63; }
 .legenda-notas .amostra { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 0.2rem; vertical-align: -0.1rem; }
 .amostra.fora-do-tom { background: #fbe3cf; border: 1px solid #c4570c; }
+
+.letra-automatica { margin-bottom: 0.6rem; }
+.letra-automatica .botao-secundario { margin-top: 0; }
+.letra-automatica .explicacao { margin: 0.35rem 0 0; }

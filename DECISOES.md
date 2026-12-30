@@ -143,6 +143,15 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Grafia pela direção:** nota de fora que sobe meio tom se escreve com sustenido (Sol♯ → Lá, ♯5, a nota do E7 → Am); descendo, com bemol.
 - **Testado** com uma melodia sintética difícil (passagem rápida, Sol♯ cromático, escorregada, vibrato): todas as notas certas, e as melodias antigas continuam iguais.
 
+### Letra automática (fim da Etapa 10)
+
+- **Botão "✨ Escrever a letra para mim (rascunho)"** na cifra, quando há gravação da voz. Preenche a caixa da letra, quebrando as linhas nas pausas da voz (e em no máximo 9 palavras); a pessoa corrige.
+- **Reconhecedor Whisper (base, quantizado, ~77 MB)** rodando no próprio celular com `@huggingface/transformers`, num Web Worker (a tela não trava). O áudio não sai do aparelho. O modelo é baixado do Hugging Face na primeira vez e fica guardado no navegador.
+- **O motor (onnxruntime, 15 MB) vai junto com o app**, em vez de vir do jsDelivr. Ele e o reconhecedor ficam fora da instalação do app (que continua leve) e são guardados quando usados pela primeira vez.
+- **Qualidade:** canto confunde reconhecedores pequenos; é um rascunho. Modelos maiores (small, ~250 MB) seriam melhores, mas pesados demais para o celular.
+- **Testado** no navegador com voz sintética: baixou, escreveu a letra e montou a cifra em ~10 s, sem erros. A qualidade real só dá para avaliar com voz humana.
+- O build também gera uma variante alternativa do motor (~29 MB) que o app nunca baixa; ocupa espaço só no servidor.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
@@ -157,7 +166,7 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - [x] **Etapa 7 — Cante e descubra: notas e tom.** Você canta, o app acha as notas da melodia, sugere 2–3 tons prováveis, você escolhe o tom e vê as notas transpostas.
 - [x] **Etapa 8 — Cante e descubra: acordes.** Sugestão de um acorde por compasso (rascunho para conferir de ouvido), mostrado no cavaquinho e no violão.
 - [x] **Etapa 9 — Notas da melodia no braço.** Cada nota cantada mostrada também no braço do violão e do cavaquinho (corda e casa), escolhendo posições perto uma da outra para a mão andar pouco. No cavaquinho, a melodia sobe uma oitava quando a voz for mais grave que o instrumento.
-- [x] **Etapa 10 — Minhas músicas.** *(Feito: cifra com a letra colada, salvar músicas e a gravação da voz. Fica para depois: letra automática.)* Salvar a música cantada com nome, tom, notas e acordes de cada trecho (incluindo as trocas); guardar a gravação da voz para tocar de volta com os acordes aparecendo na hora certa; digitar a letra de cada trecho e montar a cifra (letra com acordes) para copiar e compartilhar. Tudo no celular.
+- [x] **Etapa 10 — Minhas músicas.** *(Feito: cifra com a letra colada, salvar músicas, gravação da voz e letra automática como rascunho.)* Salvar a música cantada com nome, tom, notas e acordes de cada trecho (incluindo as trocas); guardar a gravação da voz para tocar de volta com os acordes aparecendo na hora certa; digitar a letra de cada trecho e montar a cifra (letra com acordes) para copiar e compartilhar. Tudo no celular.
 - [x] **Etapa 11 — Harmonia mais rica.** Versão "samba" dos acordes sugeridos: 7M, 6, m7, 9, 13, diminuto de passagem, SubV7, empréstimos (IVm6, ♭VII7) e baixo invertido, com desenho no cavaco e no violão (nos acordes de 5 notas, sai a nota que menos faz falta).
 - [x] **Etapa 12 — Melodias mais difíceis.** Notas fora do tom, passagens rápidas e ornamentos: detecção mais fina para notas curtas e aviso das notas em que o app tem menos certeza.
 - [x] **Etapa 13 — Dicionário de acordes.** Nova aba com os acordes de cada nota, dos mais fáceis aos mais difíceis (maior, menor, 7, m7, 7M, 6, diminuto, meio-diminuto, 9…), desenhados no violão e no cavaquinho, com as notas de cada acorde no braço. Inclui os desenhos dos acordes na aba Campo (a antiga Etapa 5).

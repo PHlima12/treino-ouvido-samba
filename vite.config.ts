@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 // "base" relativo: o site funciona em qualquer endereço (Netlify, GitHub Pages ou local).
 export default defineConfig({
   base: './',
+  worker: { format: 'es' },
   plugins: [
     react(),
     // App instalável e que funciona sem internet:
@@ -33,7 +34,15 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png}'],
+        // O reconhecedor de letra (grande) não entra na instalação: é guardado quando for usado.
+        globIgnores: ['**/transcrever.worker-*.js', '**/ort-wasm-*'],
         runtimeCaching: [
+          {
+            // Reconhecedor de letra e o motor que o executa: guardados na primeira vez que forem usados.
+            urlPattern: ({ url }) => /transcrever\.worker-|ort-wasm-/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'reconhecedor-de-letra', expiration: { maxEntries: 10 } },
+          },
           {
             // Amostras de som (banco FluidR3): uma vez baixadas, não mudam.
             urlPattern: ({ url }) => url.hostname === 'gleitz.github.io',
