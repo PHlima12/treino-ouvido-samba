@@ -652,3 +652,31 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
 .quatro-colunas .trecho { padding: 0.35rem 0.2rem; }
 .quatro-colunas .cifra-grande { font-size: 1.05rem; }
 .quatro-colunas .desenho-texto { font-size: 0.7rem; }
+
+.mapa-do-braco { display: grid; gap: 0.3rem 0.35rem; align-items: center; margin-top: 0.5rem; }
+.rotulo-da-casa { font-size: 0.75rem; color: #4a4a44; text-align: right; padding-right: 0.25rem; }
+.nota-do-mapa {
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: #1d1d1b;
+  color: #f2d06b;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.nota-do-mapa.acidente { width: 2.3rem; height: 2.3rem; color: #fff; font-size: 0.62rem; font-weight: 600; gap: 0.1rem; }
+.nota-do-mapa.solta { box-shadow: 0 0 0 3px #1d1d1b; }
+.nota-do-mapa:active { background: #a23b2a; }
+
+.seis-cordas .mapa-do-braco { gap: 0.3rem 0.15rem; }
+.seis-cordas .nota-do-mapa { width: 2.25rem; height: 2.25rem; font-size: 0.8rem; }
+.seis-cordas .nota-do-mapa.acidente { width: 2rem; height: 2rem; font-size: 0.55rem; }

@@ -9,6 +9,7 @@ import { motorDeSom, type Instrumento } from './som/motorDeSom'
 import { useInstrumento } from './som/useEstadoDoSom'
 import AvisoDeSom from './som/AvisoDeSom'
 import SequenciaDeSamba from './acordes/SequenciaDeSamba'
+import NotasNoBraco from './acordes/NotasNoBraco'
 
 const NIVEIS: { nivel: Nivel; titulo: string }[] = [
   { nivel: 'fácil', titulo: 'Fáceis' },
@@ -198,6 +199,10 @@ export default function DicionarioView() {
           </ol>
         </section>
       ))}
+      <section className="cartao">
+        <h2>Notas no braço do {instrumento === 'cavaquinho' ? 'cavaquinho' : 'violão'}</h2>
+        <NotasNoBraco />
+      </section>
     </>
   )
 }

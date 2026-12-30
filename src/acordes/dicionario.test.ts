@@ -37,10 +37,10 @@ describe('formas conhecidas', () => {
   it('violão: Bm7 = x24232 (pestana) ou x20202', () => expect(['x24232', 'x20202']).toContain(forma('B', 'm7', 'violao')))
   it('violão: Dm7 = xx0211', () => expect(forma('D', 'm7', 'violao')).toBe('xx0211'))
   it('violão: A7M = x02120', () => expect(forma('A', '7M', 'violao')).toBe('x02120'))
-  it('cavaquinho (pegadas do samba): G = 5435, D = 4234, D7 = 7577, B7 = 4244', () => {
+  it('cavaquinho (pegadas do samba): G = 5435, D = 4234, D7 = 4534 ou 7577, B7 = 4244', () => {
     expect(forma('G', 'maior', 'cavaquinho')).toBe('5435')
     expect(forma('D', 'maior', 'cavaquinho')).toBe('4234')
-    expect(forma('D', '7', 'cavaquinho')).toBe('7577')
+    expect(['4534', '7577']).toContain(forma('D', '7', 'cavaquinho'))
     expect(forma('B', '7', 'cavaquinho')).toBe('4244')
   })
 })

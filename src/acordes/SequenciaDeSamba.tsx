@@ -3,7 +3,7 @@ import { motorDeSom } from '../som/motorDeSom'
 import { useInstrumento } from '../som/useEstadoDoSom'
 import { alturasDoDesenho, desenharAcorde, desenhoEmTexto, type Desenho } from './desenhos'
 import DiagramaDeAcorde from './DiagramaDeAcorde'
-import { notasDoAcorde, pegadasDaSequencia, sequenciaDoTom } from './cavaquinhoSamba'
+import { notasDoAcorde, pegadasDaSequenciaDoTom, sequenciaDoTom } from './cavaquinhoSamba'
 
 const LINHAS = [
   { numero: 1, nome: '1ª linha · a volta', graus: 'I – VI7 – IIm – V7' },
@@ -21,7 +21,7 @@ export default function SequenciaDeSamba({ tonica }: { tonica: string }) {
   const acordes = sequenciaDoTom(tonica)
   const desenhos: (Desenho | null)[] =
     instrumento === 'cavaquinho'
-      ? pegadasDaSequencia(acordes).map((casas) => ({
+      ? pegadasDaSequenciaDoTom(tonica).map((casas) => ({
           casas,
           casaInicial: Math.min(...casas.filter((c) => c > 0).concat([99])) % 99,
         }))

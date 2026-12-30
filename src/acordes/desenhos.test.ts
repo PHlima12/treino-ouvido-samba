@@ -37,12 +37,12 @@ describe('desenhos de cavaquinho (Ré-Sol-Si-Ré)', () => {
   it('G = 5435 (pegada fechada do samba)', () => expect(texto(['G', 'B', 'D'], 'cavaquinho')).toBe('5435'))
   it('C = 2012', () => expect(texto(['C', 'E', 'G'], 'cavaquinho')).toBe('2012'))
   it('D = 4234', () => expect(texto(['D', 'F#', 'A'], 'cavaquinho')).toBe('4234'))
-  it('Am = 7557', () => expect(texto(['A', 'C', 'E'], 'cavaquinho')).toBe('7557'))
+  it('Am = 2212 (sozinho; na sequência de Ré é 7557)', () => expect(texto(['A', 'C', 'E'], 'cavaquinho')).toBe('2212'))
   it('Em = 5455', () => expect(texto(['E', 'G', 'B'], 'cavaquinho')).toBe('5455'))
   it('G7 = 3435', () => expect(texto(['G', 'B', 'D', 'F'], 'cavaquinho')).toBe('3435'))
   it('F = 3213', () => expect(texto(['F', 'A', 'C'], 'cavaquinho')).toBe('3213'))
   it('Bm = 4434 ou 4400', () => expect(['4434', '4400']).toContain(texto(['B', 'D', 'F#'], 'cavaquinho')))
-  it('D7 = 7577', () => expect(texto(['D', 'F#', 'A', 'C'], 'cavaquinho')).toBe('7577'))
+  it('D7 = 4534 ou 7577', () => expect(['4534', '7577']).toContain(texto(['D', 'F#', 'A', 'C'], 'cavaquinho')))
 })
 
 describe('pestana', () => {

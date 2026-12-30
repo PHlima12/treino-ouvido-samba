@@ -12,6 +12,7 @@ import { motorDeSom } from './som/motorDeSom'
 import AvisoDeSom from './som/AvisoDeSom'
 import { useInstrumento } from './som/useEstadoDoSom'
 import SequenciaDoTom from './acordes/SequenciaDoTom'
+import SequenciaDeSamba from './acordes/SequenciaDeSamba'
 
 const MODOS: { valor: Modo; rotulo: string }[] = [
   { valor: 'maior', rotulo: 'Maior' },
@@ -112,6 +113,16 @@ export default function CampoHarmonicoView() {
       <h3 className="subtitulo-secao">Como tocar no {instrumento === 'violao' ? 'violão' : 'cavaquinho'}</h3>
       <SequenciaDoTom tonica={tonicaValida} modo={modo} tetrade={tetrade} />
       <p className="explicacao pequena">Toque num desenho para ouvir essa posição. Mais posições e acordes na aba Acordes.</p>
+
+      {modo === 'maior' && (
+        <>
+          <h3 className="subtitulo-secao">Sequência de {nomeEmPortugues(tonicaValida)} maior</h3>
+          <p className="explicacao pequena">
+            As 3 linhas da sequência do tom, como nas tabelas de samba. O número na bolinha é o dedo.
+          </p>
+          <SequenciaDeSamba tonica={tonicaValida} />
+        </>
+      )}
 
       <p className="escala">
         Escala: {campo.escala.map((n) => nomeEmPortugues(n)).join(' · ')}

@@ -168,6 +168,15 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Sétima sem fundamental:** no cavaco de samba, B7 = 4244 e D7 = 7577 não têm a fundamental; a sétima passa a exigir só terça e sétima.
 - **Violão:** corda solta só nos acordes que se tocam abertos (C, A, G, E, D, Am, Em, Dm, A7, E7, D7, G7, C7, B7, Am7, Em7, Dm7, C7M, A7M, D7M, G7M); os outros com pestana (Gm 355333, B♭ x13331, Cm x35543).
 
+### Tabelas de Ré, Mi e Si; notas no braço
+
+- **Tabelas de referência:** nos tons de Ré, Mi e Si, a sequência usa exatamente as tabelas que a pessoa mandou (lidas casa a casa, com os dedos). As de Fá, Sol e Lá vieram pequenas demais para ler tudo; o que deu para ler confere com o calculado (B♭ 3333, C 5555, A 2222, F#7 2324, Bm 4434).
+- **Outros tons:** as pegadas das tabelas (agora também A 2222 de pestana, Am 2212, E7 2132, C#7 3423) arrastadas pelo braço, com pesos calibrados para reproduzir as tabelas de Ré, Mi e Si. Corda solta só nas formas abertas que as tabelas usam (C 2012, A7 2022, E 2102, Em 2002); nada de formas como G#m 1101.
+- **Grafia pelo tom:** em Si e Mi, G#7, C#m, D#m (e não A♭7, D♭m, E♭m); em Fá, B♭.
+- **Pestana inteira** (todas as cordas na mesma casa, ex.: A 2222) aparece como barra, sem números de dedo.
+- **Aba Campo:** em tom maior, mostra também a sequência de 3 linhas com os desenhos.
+- **Notas no braço** (aba Acordes): mapa de todas as notas da corda solta até a 12ª casa, no cavaquinho e no violão, como nas tabelas "Notas no braço": naturais em destaque, sustenidos/bemóis com os dois nomes, marcas na 5ª, 7ª, 9ª e 12ª casa; tocando na nota, ela soa.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas

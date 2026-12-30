@@ -5,10 +5,10 @@ import { Note } from 'tonal'
  * as mesmas pegadas arrastadas pelo braço, como nas tabelas de sequência que
  * os professores usam.
  *
- * As pegadas vêm da sequência de Ré maior (o padrão que a pessoa mostrou):
- *   1ª linha: D 4234 · B7 4244 · Em 5455 · A7 5657
- *   2ª linha: Am 7557 · D7 7577 · G 5435 · Gm 5335
- *   3ª linha: F#m 4224 · B7 4244 · Em 5455 · A7 5657
+ * As pegadas vêm das tabelas de sequência que a pessoa mostrou (Ré, Mi e Si maior):
+ *   Ré: D 4234 · B7 4244 · Em 5455 · A7 5657 | Am 7557 · D7 7577 · G 5435 · Gm 5335 | F#m 4224 ...
+ *   Mi: E 2102 · C#7 3423 · F#m 4224 · B7 4244 | Bm 4434 · E7 2132 · A 2222 · Am 2212 | G#m 6446 ...
+ *   Si: B 4444 · G#7 4546 · C#m 2122 · F#7 2324 | F#m 4224 · B7 4244 · E 2102 · Em 2002 | D#m 4344 ...
  * Cada pegada é guardada pela forma da mão e pela função de cada corda no
  * acorde; para outro acorde do mesmo tipo, a mão só desliza pelo braço.
  */
@@ -25,7 +25,36 @@ const EXEMPLOS: { fundamental: string; qualidade: QualidadeDoCavaco; casas: numb
   { fundamental: 'A', qualidade: 'm', casas: [7, 5, 5, 7] },
   { fundamental: 'B', qualidade: '7', casas: [4, 2, 4, 4] },
   { fundamental: 'A', qualidade: '7', casas: [5, 6, 5, 7] },
+  // Das tabelas de Mi e Si maior:
+  { fundamental: 'A', qualidade: '', casas: [2, 2, 2, 2] }, // pestana (C 5555, B♭ 3333, B 4444)
+  { fundamental: 'A', qualidade: 'm', casas: [2, 2, 1, 2] }, // (Bm 4434)
+  { fundamental: 'E', qualidade: '7', casas: [2, 1, 3, 2] },
+  { fundamental: 'C#', qualidade: '7', casas: [3, 4, 2, 3] },
 ]
+
+/**
+ * As tabelas só usam corda solta nestas formas abertas conhecidas: C 2012,
+ * A7 2022, E 2102 e Em 2002. Fora delas, nada de corda solta (ex.: G#m 1101).
+ */
+const FORMAS_ABERTAS = new Set(['2,0,1,2', '2,0,2,2', '2,1,0,2', '2,0,0,2'])
+const permitida = (casas: number[]) => Math.min(...casas) > 0 || FORMAS_ABERTAS.has(casas.join(','))
+
+/**
+ * Tabelas de referência mandadas pela pessoa (lidas casa a casa). Nesses tons,
+ * a sequência é exatamente a da tabela; nos outros, as pegadas são arrastadas.
+ */
+const TABELAS: Record<number, string[]> = {
+  2: ['4234', '4244', '5455', '5657', '7557', '7577', '5435', '5335', '4224', '4244', '5455', '5657'], // Ré
+  4: ['2102', '3423', '4224', '4244', '4434', '2132', '2222', '2212', '6446', '3423', '4224', '4244'], // Mi
+  11: ['4444', '4546', '2122', '2324', '4224', '4244', '2102', '2002', '4344', '4546', '2122', '2324'], // Si
+}
+
+/** As pegadas da sequência de um tom: a tabela de referência, se houver; senão, calculadas. */
+export function pegadasDaSequenciaDoTom(tonica: string): number[][] {
+  const tabela = TABELAS[Note.chroma(tonica)!]
+  if (tabela) return tabela.map((t) => [...t].map(Number))
+  return pegadasDaSequencia(sequenciaDoTom(tonica))
+}
 
 interface Pegada {
   /** Casas da pegada em relação à casa mais baixa. */
@@ -85,7 +114,9 @@ function pegadasDoMesmoEstilo(fundamental: string, qualidade: QualidadeDoCavaco)
 
 /** Pegadas do padrão e, se nenhuma delas ficar baixa no braço, também as do mesmo estilo. */
 function candidatas(fundamental: string, qualidade: QualidadeDoCavaco): { casas: number[]; extra: boolean }[] {
-  const doPadrao = colocacoes(fundamental, qualidade).map((casas) => ({ casas, extra: false }))
+  const doPadrao = colocacoes(fundamental, qualidade)
+    .filter(permitida)
+    .map((casas) => ({ casas, extra: false }))
   // Só recorre a outras pegadas quando nenhuma do padrão fica fechada (sem corda solta)
   // na região do samba (até a 7ª casa).
   if (doPadrao.some((p) => Math.max(...p.casas) <= 7 && Math.min(...p.casas) > 0)) return doPadrao
@@ -111,13 +142,23 @@ export function colocacoes(fundamental: string, qualidade: QualidadeDoCavaco): n
   return resultado
 }
 
-/** Pegada que não é do padrão custa um pouco mais. */
+/** Pegada que não é das tabelas custa um pouco mais. */
 const CUSTO_EXTRA = 0.35
 
-/** Preferência pela região do samba (até a 7ª casa) e, se possível, sem corda solta. */
+/**
+ * Preferência pela região do samba (até a 7ª casa) e por formas fechadas.
+ * Os pesos foram calibrados para reproduzir as tabelas de Ré, Mi e Si.
+ */
 function custo(casas: number[], extra = false): number {
   const maisAlta = Math.max(...casas)
-  return 0.1 * maisAlta + 0.35 * Math.max(0, maisAlta - 7) + (Math.min(...casas) === 0 ? 0.4 : 0) + (extra ? CUSTO_EXTRA : 0)
+  const soltas = casas.filter((c) => c === 0).length
+  return (
+    0.15 * maisAlta +
+    0.6 * Math.max(0, maisAlta - 7) +
+    0.1 * soltas +
+    (soltas >= 2 ? 1 : 0) +
+    (extra ? CUSTO_EXTRA : 0)
+  )
 }
 
 /** A melhor pegada para um acorde sozinho (e as outras, da melhor para a pior). */
@@ -178,25 +219,25 @@ export interface AcordeDaSequencia {
   qualidade: QualidadeDoCavaco
 }
 
-/** Grafia mais usada nas cifras de samba para cada nota. */
-const NOMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
-
 /**
  * A sequência de um tom maior, em 3 linhas, como nas tabelas de cavaco:
  *   1ª: I – VI7 – IIm – V7        (a volta)
  *   2ª: Vm – I7 – IV – IVm        (a caída para o IV e o IV menor)
  *   3ª: IIIm – VI7 – IIm – V7     (a caída pelo III)
+ * Os nomes seguem a grafia do tom (em Si: G#7, C#m, D#m; em Fá: B♭).
  */
 export function sequenciaDoTom(tonica: string): AcordeDaSequencia[] {
-  const raiz = Note.chroma(tonica)!
-  const nota = (semitons: number) => NOMES[(raiz + semitons) % 12]
-  const passos: [number, string, number, QualidadeDoCavaco][] = [
-    [1, 'I', 0, ''], [1, 'VI7', 9, '7'], [1, 'IIm', 2, 'm'], [1, 'V7', 7, '7'],
-    [2, 'Vm', 7, 'm'], [2, 'I7', 0, '7'], [2, 'IV', 5, ''], [2, 'IVm', 5, 'm'],
-    [3, 'IIIm', 4, 'm'], [3, 'VI7', 9, '7'], [3, 'IIm', 2, 'm'], [3, 'V7', 7, '7'],
+  const nota = (intervalo: string) => {
+    const n = Note.transpose(tonica, intervalo)
+    return /##|bb/.test(n) ? Note.simplify(n) : n
+  }
+  const passos: [number, string, string, QualidadeDoCavaco][] = [
+    [1, 'I', '1P', ''], [1, 'VI7', '6M', '7'], [1, 'IIm', '2M', 'm'], [1, 'V7', '5P', '7'],
+    [2, 'Vm', '5P', 'm'], [2, 'I7', '1P', '7'], [2, 'IV', '4P', ''], [2, 'IVm', '4P', 'm'],
+    [3, 'IIIm', '3M', 'm'], [3, 'VI7', '6M', '7'], [3, 'IIm', '2M', 'm'], [3, 'V7', '5P', '7'],
   ]
-  return passos.map(([linha, grau, semitons, qualidade]) => {
-    const fundamental = semitons === 0 ? tonica : nota(semitons)
+  return passos.map(([linha, grau, intervalo, qualidade]) => {
+    const fundamental = nota(intervalo)
     return { linha, grau, cifra: fundamental + qualidade, fundamental, qualidade }
   })
 }
@@ -210,11 +251,14 @@ export function notasDoAcorde(fundamental: string, qualidade: QualidadeDoCavaco)
 /**
  * Dedo de cada corda (1 = indicador … 4 = mindinho), como nas tabelas: o dedo
  * mais baixo fica na casa mais perto da cabeça; empate, da corda grave para a aguda.
- * Devolve null se precisar de mais de 4 dedos (aí é pestana e não numeramos).
+ * Devolve null se precisar de mais de 4 dedos ou se todas as cordas estão na
+ * mesma casa (nos dois casos é pestana, e não numeramos).
  */
 export function dedosDaPegada(casas: (number | null)[]): (number | null)[] | null {
   const apertadas = casas.flatMap((c, i) => (c !== null && c > 0 ? [{ c, i }] : []))
   if (apertadas.length > 4) return null
+  // Todas na mesma casa (ex.: A 2222): é pestana, com o indicador deitado.
+  if (apertadas.length >= 3 && apertadas.every((a) => a.c === apertadas[0].c)) return null
   apertadas.sort((a, b) => a.c - b.c || a.i - b.i)
   const dedos: (number | null)[] = casas.map(() => null)
   apertadas.forEach(({ i }, n) => (dedos[i] = n + 1))
