@@ -90,6 +90,13 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Testado** num celular simulado: com a internet desligada, o app abriu, o progresso continuou lá e violão e cavaquinho tocaram com os sons guardados.
 - **Aviso do `npm audit`:** 4 avisos de gravidade moderada no `minimatch`, usado pelo gerador do modo offline só na hora de montar o site (não vai para o celular). A correção sugerida rebaixaria o plugin para uma versão antiga; fica como está até sair uma versão corrigida.
 
+### Notas da melodia no braço (Etapa 9)
+
+- Cada nota da melodia cantada mostra **corda e casa** no instrumento escolhido (padrão brasileiro: 1ª corda = a mais aguda). Tocando na nota (ou em ◀ ▶) ela soa e aparece no **braço desenhado**, com as próximas notas numeradas mais claras; o braço rola sozinho até a nota.
+- **Posições escolhidas pela mão, não nota a nota:** o cálculo acompanha onde está o dedo indicador (alcança 3 casas à frente) e minimiza quanto a mão se desloca ao longo da melodia; prefere cordas soltas, as primeiras casas e dedos mais perto do indicador. Uma escala de Dó fica numa região só do braço em vez de "subir" pela 1ª corda.
+- **Oitava:** se a voz for mais grave que o instrumento (comum no cavaquinho, que começa no Ré4), a melodia sobe uma oitava para caber no braço, e a tela avisa.
+- **Testado** com o "Parabéns" cantado (microfone simulado): no violão Sol solto na 3ª corda, Lá na 3ª casa 2, Dó na 2ª casa 1, Si na 2ª solta; no cavaquinho, uma oitava acima, com o Ré na 1ª corda solta.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
@@ -103,7 +110,7 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - [x] **Etapa 6 — Progresso e offline.** Acertos por grau salvos; app instalável e funcionando no modo avião.
 - [x] **Etapa 7 — Cante e descubra: notas e tom.** Você canta, o app acha as notas da melodia, sugere 2–3 tons prováveis, você escolhe o tom e vê as notas transpostas.
 - [x] **Etapa 8 — Cante e descubra: acordes.** Sugestão de um acorde por compasso (rascunho para conferir de ouvido), mostrado no cavaquinho e no violão.
-- [ ] **Etapa 9 — Notas da melodia no braço.** Cada nota cantada mostrada também no braço do violão e do cavaquinho (corda e casa), escolhendo posições perto uma da outra para a mão andar pouco. No cavaquinho, a melodia sobe uma oitava quando a voz for mais grave que o instrumento.
+- [x] **Etapa 9 — Notas da melodia no braço.** Cada nota cantada mostrada também no braço do violão e do cavaquinho (corda e casa), escolhendo posições perto uma da outra para a mão andar pouco. No cavaquinho, a melodia sobe uma oitava quando a voz for mais grave que o instrumento.
 - [ ] **Etapa 10 — Minhas músicas.** Salvar a música cantada com nome, tom, notas e acordes de cada trecho (incluindo as trocas); guardar a gravação da voz para tocar de volta com os acordes aparecendo na hora certa; digitar a letra de cada trecho e montar a cifra (letra com acordes) para copiar e compartilhar. Tudo no celular.
 - [ ] **Etapa 11 — Harmonia mais rica.** Versão "samba" dos acordes sugeridos: 7M, 6, m7, 9, 13, diminuto de passagem, SubV7, empréstimos (IVm6, ♭VII7) e baixo invertido, com desenho no cavaco e no violão (nos acordes de 5 notas, sai a nota que menos faz falta).
 - [ ] **Etapa 12 — Melodias mais difíceis.** Notas fora do tom, passagens rápidas e ornamentos: detecção mais fina para notas curtas e aviso das notas em que o app tem menos certeza.

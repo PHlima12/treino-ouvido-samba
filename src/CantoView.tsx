@@ -11,6 +11,8 @@ import { estimarAndamento, ANDAMENTO_MAXIMO, ANDAMENTO_MINIMO } from './canto/an
 import { harmonizar, type AcordeSugerido } from './canto/harmonizar'
 import { desenharAcorde, desenhoEmTexto } from './acordes/desenhos'
 import DiagramaDeAcorde from './acordes/DiagramaDeAcorde'
+import Braco from './acordes/Braco'
+import { melodiaNoBraco } from './acordes/posicoes'
 import { useInstrumento } from './som/useEstadoDoSom'
 
 type Fase = 'inicio' | 'gravando' | 'resultado'
@@ -52,6 +54,8 @@ export default function CantoView() {
   // Acordes que a pessoa trocou à mão, por posição do trecho.
   const [trocas, setTrocas] = useState<Record<number, AcordeSugerido>>({})
   const instrumento = useInstrumento()
+  // Nota da melodia selecionada para ver no braço.
+  const [notaSelecionada, setNotaSelecionada] = useState(0)
 
   // Se sair da aba no meio da gravação, desliga o microfone.
   useEffect(() => () => void gravador.current?.parar(), [])
@@ -88,6 +92,7 @@ export default function CantoView() {
     setTonicaDestino(provaveis[0]?.tonica ?? 'C')
     setBpm(estimarAndamento(encontradas))
     setTrocas({})
+    setNotaSelecionada(0)
     setFase('resultado')
   }
 
@@ -105,7 +110,21 @@ export default function CantoView() {
     }
   }
 
-  const notasNoTom = tomCantado ? notas.map((n) => ({ ...n, ...notaNoTom(n.midi, tomCantado.tonica, tonicaDestino) })) : []
+  const notasNoTom = useMemo(
+    () => (tomCantado ? notas.map((n) => ({ ...n, ...notaNoTom(n.midi, tomCantado.tonica, tonicaDestino) })) : []),
+    [notas, tomCantado, tonicaDestino],
+  )
+
+  const noBraco = useMemo(() => melodiaNoBraco(notasNoTom.map((n) => n.midi), instrumento), [notasNoTom, instrumento])
+  const selecionada = Math.min(notaSelecionada, Math.max(0, notasNoTom.length - 1))
+
+  async function ouvirNota(i: number) {
+    setNotaSelecionada(i)
+    await motorDeSom.iniciar()
+    motorDeSom.pararTudo()
+    const nota = notasNoTom[i]
+    if (nota) motorDeSom.tocarMelodia([{ midi: nota.midi + 12 * noBraco.oitavas, inicio: 0, duracao: 0.8 }])
+  }
 
   const trechos = useMemo(
     () =>
@@ -213,14 +232,75 @@ export default function CantoView() {
                 Melodia em {nomeDoTom(tonicaDestino, tomCantado.modo)} · {notasNoTom.length} notas
               </p>
               <ol className="melodia">
-                {notasNoTom.map((nota, i) => (
-                  <li key={i}>
-                    <span className="nome-nota">{nomeEmPortugues(nota.nome)}</span>
-                    <span className="grau-nota">{nota.grau}</span>
-                  </li>
-                ))}
+                {notasNoTom.map((nota, i) => {
+                  const posicao = noBraco.posicoes[i]
+                  return (
+                    <li key={i}>
+                      <button
+                        type="button"
+                        className={`nota-da-melodia ${i === selecionada ? 'selecionada' : ''}`}
+                        aria-label={`${nomeEmPortugues(nota.nome)}, grau ${nota.grau}${posicao ? `, ${posicao.numeroDaCorda}ª corda, ${posicao.casa === 0 ? 'solta' : `casa ${posicao.casa}`}` : ''}`}
+                        onClick={() => ouvirNota(i)}
+                      >
+                        <span className="nome-nota">{nomeEmPortugues(nota.nome)}</span>
+                        <span className="grau-nota">{nota.grau}</span>
+                        {posicao && (
+                          <span className="corda-casa">
+                            {posicao.numeroDaCorda}ª·{posicao.casa === 0 ? 'solta' : posicao.casa}
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  )
+                })}
               </ol>
-              <p className="explicacao pequena">O número embaixo de cada nota é o grau dela no tom (1 = tônica).</p>
+
+              <div className="no-braco">
+                <div className="no-braco-topo">
+                  <button
+                    type="button"
+                    className="botao-redondo"
+                    aria-label="Nota anterior"
+                    disabled={selecionada === 0}
+                    onClick={() => ouvirNota(selecionada - 1)}
+                  >
+                    ◀
+                  </button>
+                  <p className="nota-no-braco" aria-live="polite">
+                    {notasNoTom[selecionada] && noBraco.posicoes[selecionada] && (
+                      <>
+                        <strong>{nomeEmPortugues(notasNoTom[selecionada].nome)}</strong> ·{' '}
+                        {noBraco.posicoes[selecionada].numeroDaCorda}ª corda,{' '}
+                        {noBraco.posicoes[selecionada].casa === 0 ? 'solta' : `casa ${noBraco.posicoes[selecionada].casa}`}
+                      </>
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    className="botao-redondo"
+                    aria-label="Próxima nota"
+                    disabled={selecionada >= notasNoTom.length - 1}
+                    onClick={() => ouvirNota(selecionada + 1)}
+                  >
+                    ▶
+                  </button>
+                </div>
+                <Braco
+                  instrumento={instrumento}
+                  atual={noBraco.posicoes[selecionada] ?? null}
+                  proximas={noBraco.posicoes.slice(selecionada + 1, selecionada + 4)}
+                />
+                {noBraco.oitavas !== 0 && (
+                  <p className="explicacao pequena">
+                    No {instrumento === 'cavaquinho' ? 'cavaquinho' : 'violão'} a melodia fica{' '}
+                    {noBraco.oitavas > 0 ? 'uma oitava acima' : 'uma oitava abaixo'} da sua voz, para caber no braço.
+                  </p>
+                )}
+              </div>
+              <p className="explicacao pequena">
+                Embaixo de cada nota: o grau dela no tom (1 = tônica) e onde tocar (corda·casa; 1ª corda = a mais aguda).
+                Toque numa nota para ouvir e ver no braço.
+              </p>
 
               <button type="button" className="botao-secundario largura-total" onClick={() => ouvirMelodia(false)}>
                 ▶ Ouvir só a melodia

@@ -340,15 +340,22 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
   padding: 0;
 }
 
-.melodia li {
+.nota-da-melodia {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 2.6rem;
+  min-width: 2.9rem;
   padding: 0.35rem 0.4rem;
+  border: 2px solid transparent;
   border-radius: 0.5rem;
   background: #f1ece1;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
+
+.nota-da-melodia.selecionada { border-color: #a23b2a; background: #fff; }
+.corda-casa { font-size: 0.7rem; color: #1f3a2e; font-weight: 600; white-space: nowrap; }
 
 .nome-nota { font-weight: 700; }
 .grau-nota { font-size: 0.75rem; color: #6b6b63; }
@@ -480,3 +487,10 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
   font-size: 0.8rem;
   cursor: pointer;
 }
+
+.no-braco { margin: 0.5rem 0 0.75rem; }
+.no-braco-topo { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+.nota-no-braco { flex: 1; margin: 0; text-align: center; font-size: 0.95rem; }
+.botao-redondo:disabled { opacity: 0.35; cursor: default; }
+.braco-rolagem { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 0.6rem; background: #fbf6ea; padding: 0.25rem 0; }
+.braco { display: block; }
