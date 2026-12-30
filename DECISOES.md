@@ -134,6 +134,15 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Desenhos:** cada qualidade diz suas notas essenciais (a nona do G7(9), a sexta do C6...), para o desenho não virar o acorde simples. Tocar um cartão toca exatamente a posição desenhada.
 - Cifra, karaokê, som e sequência de acordes usam a harmonia escolhida.
 
+### Melodias mais difíceis (Etapa 12)
+
+- **Passagens rápidas:** notas a partir de 0,09 s (antes 0,12 s) e mediana de 3 medições (antes 5), para não "engolir" notas curtas.
+- **Escorregadas da voz:** uma nota curta (< 0,16 s), colada entre duas notas, no meio do caminho entre elas e com a altura deslizando (≥ 6 semitons/s) é tratada como escorregada e descartada.
+- **Certeza de cada nota:** pela estabilidade da voz e pela duração; abaixo de 0,6 a nota aparece com "?" e borda tracejada, para conferir de ouvido.
+- **Notas fora da escala** destacadas em laranja, com legenda (no tom menor, ♭3, ♭6, ♭7 e a sensível 7 contam como da escala).
+- **Grafia pela direção:** nota de fora que sobe meio tom se escreve com sustenido (Sol♯ → Lá, ♯5, a nota do E7 → Am); descendo, com bemol.
+- **Testado** com uma melodia sintética difícil (passagem rápida, Sol♯ cromático, escorregada, vibrato): todas as notas certas, e as melodias antigas continuam iguais.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
@@ -150,5 +159,5 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - [x] **Etapa 9 — Notas da melodia no braço.** Cada nota cantada mostrada também no braço do violão e do cavaquinho (corda e casa), escolhendo posições perto uma da outra para a mão andar pouco. No cavaquinho, a melodia sobe uma oitava quando a voz for mais grave que o instrumento.
 - [x] **Etapa 10 — Minhas músicas.** *(Feito: cifra com a letra colada, salvar músicas e a gravação da voz. Fica para depois: letra automática.)* Salvar a música cantada com nome, tom, notas e acordes de cada trecho (incluindo as trocas); guardar a gravação da voz para tocar de volta com os acordes aparecendo na hora certa; digitar a letra de cada trecho e montar a cifra (letra com acordes) para copiar e compartilhar. Tudo no celular.
 - [x] **Etapa 11 — Harmonia mais rica.** Versão "samba" dos acordes sugeridos: 7M, 6, m7, 9, 13, diminuto de passagem, SubV7, empréstimos (IVm6, ♭VII7) e baixo invertido, com desenho no cavaco e no violão (nos acordes de 5 notas, sai a nota que menos faz falta).
-- [ ] **Etapa 12 — Melodias mais difíceis.** Notas fora do tom, passagens rápidas e ornamentos: detecção mais fina para notas curtas e aviso das notas em que o app tem menos certeza.
+- [x] **Etapa 12 — Melodias mais difíceis.** Notas fora do tom, passagens rápidas e ornamentos: detecção mais fina para notas curtas e aviso das notas em que o app tem menos certeza.
 - [x] **Etapa 13 — Dicionário de acordes.** Nova aba com os acordes de cada nota, dos mais fáceis aos mais difíceis (maior, menor, 7, m7, 7M, 6, diminuto, meio-diminuto, 9…), desenhados no violão e no cavaquinho, com as notas de cada acorde no braço. Inclui os desenhos dos acordes na aba Campo (a antiga Etapa 5).

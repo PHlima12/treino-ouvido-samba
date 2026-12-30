@@ -39,12 +39,34 @@ export function deslocamentoEntreTons(origem: string, destino: string): number {
   return d > 6 ? d - 12 : d
 }
 
-export function notaNoTom(midi: number, tonicaOrigem: string, tonicaDestino: string): NotaNoTom {
+/**
+ * Notas fora da escala maior que, subindo meio tom para a próxima nota, se
+ * escrevem com sustenido (Sol♯ → Lá em Dó, como no E7 → Am), e não com bemol.
+ */
+const SUBINDO: Record<number, [string, string]> = {
+  1: ['1A', '♯1'],
+  3: ['2A', '♯2'],
+  8: ['5A', '♯5'],
+  10: ['6A', '♯6'],
+}
+
+/**
+ * `proximaMidi`: a nota seguinte da melodia, se houver. Uma nota de fora da escala
+ * que sobe meio tom se escreve com sustenido (♯5 em vez de ♭6); descendo, com bemol.
+ */
+export function notaNoTom(midi: number, tonicaOrigem: string, tonicaDestino: string, proximaMidi?: number): NotaNoTom {
   const semitons = semitonsDaTonica(midi, tonicaOrigem)
-  const nome = Note.transpose(tonicaDestino, INTERVALO_POR_SEMITOM[semitons])
+  const subindoMeioTom = proximaMidi !== undefined && proximaMidi - midi === 1 && SUBINDO[semitons]
+  const descendoMeioTom = proximaMidi !== undefined && midi - proximaMidi === 1 && semitons === 6
+  const [intervalo, grau] = subindoMeioTom
+    ? SUBINDO[semitons]
+    : descendoMeioTom
+      ? ['5d', '♭5']
+      : [INTERVALO_POR_SEMITOM[semitons], GRAU_POR_SEMITOM[semitons]]
+  const nome = Note.transpose(tonicaDestino, intervalo)
   return {
     midi: midi + deslocamentoEntreTons(tonicaOrigem, tonicaDestino),
     nome,
-    grau: GRAU_POR_SEMITOM[semitons],
+    grau,
   }
 }

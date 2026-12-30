@@ -5,7 +5,7 @@ import { motorDeSom } from './som/motorDeSom'
 import AvisoDeSom from './som/AvisoDeSom'
 import { ErroDeMicrofone, Gravador } from './canto/gravador'
 import type { AjudaDoMicrofone } from './canto/ajudaDoMicrofone'
-import { segmentarNotas, type NotaCantada } from './canto/notasDoCanto'
+import { CERTEZA_MINIMA, segmentarNotas, type NotaCantada } from './canto/notasDoCanto'
 import { estimarTons, type TomProvavel } from './canto/tom'
 import { notaNoTom } from './canto/transpor'
 import { estimarAndamento, ANDAMENTO_MAXIMO, ANDAMENTO_MINIMO } from './canto/andamento'
@@ -42,6 +42,13 @@ const FREQUENCIA_DOS_ACORDES = [
   { valor: 1, rotulo: '1 compasso' },
   { valor: 2, rotulo: '2 compassos' },
 ]
+
+/** Graus que fazem parte da escala (os outros são notas "de fora", as mais difíceis). */
+const GRAUS_DA_ESCALA = {
+  maior: new Set(['1', '2', '3', '4', '5', '6', '7']),
+  // menor natural, mais a 7ª maior do menor harmônico (a sensível, muito comum)
+  menor: new Set(['1', '2', '♭3', '4', '5', '♭6', '♭7', '7']),
+}
 
 function nomeDoTom(tonica: string, modo: 'maior' | 'menor') {
   return `${nomeEmPortugues(tonica)} ${modo}`
@@ -217,7 +224,10 @@ export default function CantoView() {
   }
 
   const notasNoTom = useMemo(
-    () => (tomCantado ? notas.map((n) => ({ ...n, ...notaNoTom(n.midi, tomCantado.tonica, tonicaDestino) })) : []),
+    () =>
+      tomCantado
+        ? notas.map((n, i) => ({ ...n, ...notaNoTom(n.midi, tomCantado.tonica, tonicaDestino, notas[i + 1]?.midi) }))
+        : [],
     [notas, tomCantado, tonicaDestino],
   )
 
@@ -363,15 +373,20 @@ export default function CantoView() {
               <ol className="melodia">
                 {notasNoTom.map((nota, i) => {
                   const posicao = noBraco.posicoes[i]
+                  const incerta = (nota.certeza ?? 1) < CERTEZA_MINIMA
+                  const foraDoTom = !GRAUS_DA_ESCALA[tomCantado.modo].has(nota.grau)
                   return (
                     <li key={i}>
                       <button
                         type="button"
-                        className={`nota-da-melodia ${i === selecionada ? 'selecionada' : ''}`}
+                        className={`nota-da-melodia ${i === selecionada ? 'selecionada' : ''} ${incerta ? 'incerta' : ''} ${foraDoTom ? 'fora-do-tom' : ''}`}
                         aria-label={`${nomeEmPortugues(nota.nome)}, grau ${nota.grau}${posicao ? `, ${posicao.numeroDaCorda}ª corda, ${posicao.casa === 0 ? 'solta' : `casa ${posicao.casa}`}` : ''}`}
                         onClick={() => ouvirNota(i)}
                       >
-                        <span className="nome-nota">{nomeEmPortugues(nota.nome)}</span>
+                        <span className="nome-nota">
+                          {nomeEmPortugues(nota.nome)}
+                          {incerta ? '?' : ''}
+                        </span>
                         <span className="grau-nota">{nota.grau}</span>
                         {posicao && (
                           <span className="corda-casa">
@@ -383,6 +398,22 @@ export default function CantoView() {
                   )
                 })}
               </ol>
+
+              {(notasNoTom.some((n) => (n.certeza ?? 1) < CERTEZA_MINIMA) ||
+                notasNoTom.some((n) => !GRAUS_DA_ESCALA[tomCantado.modo].has(n.grau))) && (
+                <p className="legenda-notas">
+                  {notasNoTom.some((n) => !GRAUS_DA_ESCALA[tomCantado.modo].has(n.grau)) && (
+                    <span>
+                      <span className="amostra fora-do-tom" /> nota fora da escala (costuma pedir um acorde especial)
+                    </span>
+                  )}
+                  {notasNoTom.some((n) => (n.certeza ?? 1) < CERTEZA_MINIMA) && (
+                    <span>
+                      <strong>?</strong> nota incerta (curta ou balançando): confira de ouvido
+                    </span>
+                  )}
+                </p>
+              )}
 
               <div className="no-braco">
                 <div className="no-braco-topo">
@@ -556,7 +587,12 @@ export default function CantoView() {
                       )}
                       <p className="notas-do-trecho">
                         {trecho.notas.length
-                          ? trecho.notas.map((n) => nomeEmPortugues(notaNoTom(n.midi, tomCantado.tonica, tonicaDestino).nome)).join(' ')
+                          ? trecho.notas
+                              .map((n) => {
+                                const proxima = notas[notas.indexOf(n) + 1]?.midi
+                                return nomeEmPortugues(notaNoTom(n.midi, tomCantado.tonica, tonicaDestino, proxima).nome)
+                              })
+                              .join(' ')
                           : '(pausa)'}
                       </p>
                       <div className="trocar">

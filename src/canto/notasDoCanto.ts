@@ -11,7 +11,11 @@ import type { Quadro } from './altura'
  *    (erros de oitava, consoantes).
  * 3. Agrupamento: medições seguidas na mesma nota viram uma nota.
  *    Silêncios separam notas (assim notas repetidas continuam separadas).
- * 4. Limpeza: trechos curtos demais (escorregadas entre notas) são descartados.
+ * 4. Limpeza: trechos curtos demais são descartados, e também as "escorregadas"
+ *    (a voz deslizando de uma nota para outra), que aparecem como notas curtas
+ *    com a altura mudando o tempo todo entre duas notas firmes.
+ * 5. Certeza: cada nota ganha uma nota de 0 a 1 pela estabilidade da voz e pela
+ *    duração; as incertas aparecem marcadas para conferir de ouvido.
  */
 
 export interface NotaCantada {
@@ -19,7 +23,12 @@ export interface NotaCantada {
   /** Segundos desde o começo da gravação. */
   inicio: number
   duracao: number
+  /** De 0 a 1: quão firme e longa foi a nota (ausente = não medido). */
+  certeza?: number
 }
+
+/** Abaixo disso, a nota aparece como incerta ("?"). */
+export const CERTEZA_MINIMA = 0.6
 
 export interface OpcoesDeSegmentacao {
   /** Duração mínima de uma nota, em segundos. */
@@ -41,9 +50,42 @@ export function desvioDeAfinacao(quadros: Quadro[]): number {
   return mediana(desvios)
 }
 
+/** Duração abaixo da qual uma nota "escorregando" é tratada como passagem da voz, não como nota. */
+const DURACAO_DE_ESCORREGADA = 0.16
+/** Inclinação (semitons por segundo) a partir da qual a altura está "deslizando". */
+const INCLINACAO_DE_ESCORREGADA = 6
+
+function inclinacao(tempos: number[], alturas: number[]): number {
+  const n = tempos.length
+  if (n < 2) return 0
+  const mt = tempos.reduce((s, t) => s + t, 0) / n
+  const ma = alturas.reduce((s, a) => s + a, 0) / n
+  let num = 0
+  let den = 0
+  for (let i = 0; i < n; i++) {
+    num += (tempos[i] - mt) * (alturas[i] - ma)
+    den += (tempos[i] - mt) ** 2
+  }
+  return den === 0 ? 0 : num / den
+}
+
+function desvioPadrao(valores: number[]): number {
+  if (valores.length < 2) return 0
+  const m = valores.reduce((s, v) => s + v, 0) / valores.length
+  return Math.sqrt(valores.reduce((s, v) => s + (v - m) ** 2, 0) / valores.length)
+}
+
+interface Grupo {
+  midi: number
+  inicio: number
+  fim: number
+  tempos: number[]
+  alturas: number[]
+}
+
 export function segmentarNotas(quadros: Quadro[], opcoes: OpcoesDeSegmentacao = {}): NotaCantada[] {
-  const duracaoMinima = opcoes.duracaoMinima ?? 0.12
-  const meiaJanela = Math.floor((opcoes.janelaDaMediana ?? 5) / 2)
+  const duracaoMinima = opcoes.duracaoMinima ?? 0.09
+  const meiaJanela = Math.floor((opcoes.janelaDaMediana ?? 3) / 2)
   if (quadros.length === 0) return []
 
   const desvio = desvioDeAfinacao(quadros)
@@ -60,23 +102,42 @@ export function segmentarNotas(quadros: Quadro[], opcoes: OpcoesDeSegmentacao = 
     return Math.round(mediana(vizinhos))
   })
 
-  // 3: agrupa medições seguidas com a mesma nota.
-  const grupos: NotaCantada[] = []
-  let atual: { midi: number; inicio: number; fim: number } | null = null
+  // 3: agrupa medições seguidas com a mesma nota (guardando as alturas originais).
+  const grupos: Grupo[] = []
+  let atual: Grupo | null = null
   notasPorQuadro.forEach((midi, i) => {
-    const tempo = quadros[i].tempo
+    const { tempo, midi: bruto } = quadros[i]
     if (atual && midi === atual.midi) {
       atual.fim = tempo + passo
+      atual.tempos.push(tempo)
+      atual.alturas.push(bruto! - desvio)
       return
     }
-    if (atual) grupos.push({ midi: atual.midi, inicio: atual.inicio, duracao: atual.fim - atual.inicio })
-    atual = midi === null ? null : { midi, inicio: tempo, fim: tempo + passo }
+    if (atual) grupos.push(atual)
+    atual = midi === null ? null : { midi, inicio: tempo, fim: tempo + passo, tempos: [tempo], alturas: [bruto! - desvio] }
   })
-  if (atual) {
-    const ultimo = atual as { midi: number; inicio: number; fim: number }
-    grupos.push({ midi: ultimo.midi, inicio: ultimo.inicio, duracao: ultimo.fim - ultimo.inicio })
-  }
+  if (atual) grupos.push(atual)
 
-  // 4: descarta trechos curtos demais.
-  return grupos.filter((nota) => nota.duracao >= duracaoMinima - 1e-9)
+  // 4: descarta trechos curtos demais e escorregadas entre duas notas.
+  const longos = grupos.filter((g) => g.fim - g.inicio >= duracaoMinima - 1e-9)
+  const semEscorregadas = longos.filter((g, i) => {
+    const duracao = g.fim - g.inicio
+    if (duracao >= DURACAO_DE_ESCORREGADA) return true
+    const antes = longos[i - 1]
+    const depois = longos[i + 1]
+    if (!antes || !depois) return true
+    const colado = g.inicio - antes.fim < 0.05 && depois.inicio - g.fim < 0.05
+    const noMeio = (antes.midi < g.midi && g.midi < depois.midi) || (antes.midi > g.midi && g.midi > depois.midi)
+    const deslizando = Math.abs(inclinacao(g.tempos, g.alturas)) >= INCLINACAO_DE_ESCORREGADA
+    return !(colado && noMeio && deslizando)
+  })
+
+  // 5: certeza pela estabilidade e pela duração.
+  return semEscorregadas.map((g) => {
+    const duracao = g.fim - g.inicio
+    const instabilidade = desvioPadrao(g.alturas.map((a) => a - g.midi))
+    const firmeza = Math.max(0, Math.min(1, 1 - (instabilidade - 0.15) / 0.5))
+    const tamanho = Math.min(1, duracao / 0.15)
+    return { midi: g.midi, inicio: g.inicio, duracao, certeza: Math.round(firmeza * tamanho * 100) / 100 }
+  })
 }

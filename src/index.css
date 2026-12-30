@@ -622,3 +622,11 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
 .acorde-do-trecho.passagem { margin-top: 0.2rem; padding-top: 0.35rem; border-top: 1px dashed #d8d1c2; }
 .acorde-do-trecho.passagem .cifra-grande { font-size: 1.1rem; color: #6b6b63; }
 .rotulo-passagem { font-size: 0.7rem; color: #6b6b63; }
+
+.nota-da-melodia.fora-do-tom { background: #fbe3cf; }
+.nota-da-melodia.fora-do-tom .grau-nota { color: #c4570c; font-weight: 700; }
+.nota-da-melodia.incerta { border-style: dashed; border-color: #b9b1a0; }
+.nota-da-melodia.incerta.selecionada { border-color: #a23b2a; }
+.legenda-notas { display: flex; flex-direction: column; gap: 0.2rem; margin: 0 0 0.5rem; font-size: 0.8rem; color: #6b6b63; }
+.legenda-notas .amostra { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 0.2rem; vertical-align: -0.1rem; }
+.amostra.fora-do-tom { background: #fbe3cf; border: 1px solid #c4570c; }

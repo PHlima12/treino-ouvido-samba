@@ -100,6 +100,36 @@ describe('medições → notas', () => {
     expect(segmentarNotas(quadros).map((n) => n.midi)).toEqual([60, 62])
   })
 
+  it('passagem rápida: 8 notas de 0,12 s coladas, todas reconhecidas', () => {
+    const escala: [number, number][] = [60, 62, 64, 65, 67, 69, 71, 72].map((m) => [m, 0.12])
+    const notas = segmentarNotas(quadrosDe(escala, { silencio: 0, tremor: 0.1 }))
+    expect(notas.map((n) => n.midi)).toEqual([60, 62, 64, 65, 67, 69, 71, 72])
+  })
+
+  it('escorregada da voz entre duas notas não vira nota', () => {
+    const quadros = quadrosDe([[60, 0.5]], { silencio: 0 })
+    let t = quadros[quadros.length - 1].tempo + PASSO
+    // desliza de Dó a Mi em 0,16 s
+    for (let i = 1; i <= 8; i++) {
+      quadros.push({ tempo: t, midi: 60 + (4 * i) / 9 })
+      t += PASSO
+    }
+    for (let i = 0; i < 25; i++) {
+      quadros.push({ tempo: t, midi: 64 })
+      t += PASSO
+    }
+    expect(segmentarNotas(quadros).map((n) => n.midi)).toEqual([60, 64])
+  })
+
+  it('nota firme tem certeza alta; nota balançando e curta, baixa', () => {
+    const firme = segmentarNotas(quadrosDe([[60, 0.6]], { tremor: 0.05 }))[0]
+    expect(firme.certeza!).toBeGreaterThan(0.9)
+    const quadros: Quadro[] = []
+    for (let i = 0; i < 6; i++) quadros.push({ tempo: i * PASSO, midi: 62 + (i % 2 ? 0.45 : -0.45) })
+    const incerta = segmentarNotas(quadros)[0]
+    expect(incerta.certeza!).toBeLessThan(0.6)
+  })
+
   it('sem voz, sem notas', () => {
     expect(segmentarNotas([])).toEqual([])
     expect(segmentarNotas([{ tempo: 0, midi: null }, { tempo: 0.02, midi: null }])).toEqual([])
@@ -160,6 +190,15 @@ describe('transposição', () => {
   it('nota fora da escala ganha acidente no grau', () => {
     expect(notaNoTom(58, 'C', 'C').grau).toBe('♭7')
     expect(notaNoTom(58, 'C', 'D').nome).toBe('C')
+  })
+
+  it('nota de fora subindo meio tom: sustenido (Sol♯ → Lá, ♯5); descendo: bemol (Lá♭ → Sol, ♭6)', () => {
+    expect(notaNoTom(68, 'C', 'C', 69)).toMatchObject({ nome: 'G#', grau: '♯5' })
+    expect(notaNoTom(68, 'C', 'C', 67)).toMatchObject({ nome: 'Ab', grau: '♭6' })
+    expect(notaNoTom(66, 'C', 'C', 67)).toMatchObject({ nome: 'F#', grau: '♯4' })
+    expect(notaNoTom(66, 'C', 'C', 65)).toMatchObject({ nome: 'Gb', grau: '♭5' })
+    // transpondo para Fá: o ♯5 vira Dó♯
+    expect(notaNoTom(68, 'C', 'F', 69)).toMatchObject({ nome: 'C#', grau: '♯5' })
   })
 
   it('tom menor: o 3º grau aparece como ♭3', () => {
