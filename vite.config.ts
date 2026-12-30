@@ -14,6 +14,8 @@ export default defineConfig({
     // - atualiza sozinho quando há versão nova (na próxima abertura com internet).
     VitePWA({
       registerType: 'autoUpdate',
+      // O registro é feito em main.tsx, para não dar erro onde o modo offline é bloqueado.
+      injectRegister: false,
       includeAssets: ['icone.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Treino de Ouvido · Samba',
