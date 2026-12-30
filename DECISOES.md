@@ -99,6 +99,13 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Oitava:** se a voz for mais grave que o instrumento (comum no cavaquinho, que começa no Ré4), a melodia sobe uma oitava para caber no braço, e a tela avisa.
 - **Testado** com o "Parabéns" cantado (microfone simulado): no violão Sol solto na 3ª corda, Lá na 3ª casa 2, Dó na 2ª casa 1, Si na 2ª solta; no cavaquinho, uma oitava acima, com o Ré na 1ª corda solta.
 
+### Cifra com a letra (início da Etapa 10)
+
+- **Letra colada:** reconhecer a letra cantada automaticamente erra muito com canto; a primeira versão usa a letra colada pela pessoa (fica guardada no celular). A letra automática vem depois, como rascunho para corrigir.
+- **Sílabas:** separação silábica do português por regras (dígrafos nh/lh/ch/qu/gu juntos; rr/ss/sc separados; encontros como br/pl/tr juntos; ditongos juntos e hiatos separados).
+- **Encaixe sílabas × notas** por programação dinâmica: uma sílaba por nota, mas aceitando melisma (sílaba esticada em várias notas) e elisão ("que_eu" numa nota só, mais barata quando uma palavra termina e a outra começa com vogal); pausas na voz ajudam a achar o começo de cada linha da letra.
+- **Cifra:** "Tom: X" no topo e cada acorde em cima da sílaba onde ele **muda** (não repete o mesmo acorde); acordes colados não se sobrepõem. Tocando num acorde dá para movê-lo uma sílaba para cada lado. Botão para copiar a cifra em texto.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
@@ -113,6 +120,7 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - [x] **Etapa 7 — Cante e descubra: notas e tom.** Você canta, o app acha as notas da melodia, sugere 2–3 tons prováveis, você escolhe o tom e vê as notas transpostas.
 - [x] **Etapa 8 — Cante e descubra: acordes.** Sugestão de um acorde por compasso (rascunho para conferir de ouvido), mostrado no cavaquinho e no violão.
 - [x] **Etapa 9 — Notas da melodia no braço.** Cada nota cantada mostrada também no braço do violão e do cavaquinho (corda e casa), escolhendo posições perto uma da outra para a mão andar pouco. No cavaquinho, a melodia sobe uma oitava quando a voz for mais grave que o instrumento.
-- [ ] **Etapa 10 — Minhas músicas.** Salvar a música cantada com nome, tom, notas e acordes de cada trecho (incluindo as trocas); guardar a gravação da voz para tocar de volta com os acordes aparecendo na hora certa; digitar a letra de cada trecho e montar a cifra (letra com acordes) para copiar e compartilhar. Tudo no celular.
+- [ ] **Etapa 10 — Minhas músicas.** *(Feito: cifra com a letra colada. Falta: salvar músicas e a gravação da voz; letra automática.)* Salvar a música cantada com nome, tom, notas e acordes de cada trecho (incluindo as trocas); guardar a gravação da voz para tocar de volta com os acordes aparecendo na hora certa; digitar a letra de cada trecho e montar a cifra (letra com acordes) para copiar e compartilhar. Tudo no celular.
 - [ ] **Etapa 11 — Harmonia mais rica.** Versão "samba" dos acordes sugeridos: 7M, 6, m7, 9, 13, diminuto de passagem, SubV7, empréstimos (IVm6, ♭VII7) e baixo invertido, com desenho no cavaco e no violão (nos acordes de 5 notas, sai a nota que menos faz falta).
 - [ ] **Etapa 12 — Melodias mais difíceis.** Notas fora do tom, passagens rápidas e ornamentos: detecção mais fina para notas curtas e aviso das notas em que o app tem menos certeza.
+- [ ] **Etapa 13 — Dicionário de acordes.** Nova aba com os acordes de cada nota, dos mais fáceis aos mais difíceis (maior, menor, 7, m7, 7M, 6, diminuto, meio-diminuto, 9…), desenhados no violão e no cavaquinho, com as notas de cada acorde no braço. Inclui os desenhos dos acordes na aba Campo (a antiga Etapa 5).

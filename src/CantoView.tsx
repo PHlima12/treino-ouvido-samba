@@ -14,6 +14,7 @@ import { desenharAcorde, desenhoEmTexto } from './acordes/desenhos'
 import DiagramaDeAcorde from './acordes/DiagramaDeAcorde'
 import Braco from './acordes/Braco'
 import { melodiaNoBraco } from './acordes/posicoes'
+import CifraComLetra from './cifra/CifraComLetra'
 import { useInstrumento } from './som/useEstadoDoSom'
 
 type Fase = 'inicio' | 'gravando' | 'resultado'
@@ -139,6 +140,10 @@ export default function CantoView() {
     [notas, tomCantado, tonicaDestino, bpm, temposPorCompasso, compassosPorAcorde],
   )
   const acordeDoTrecho = (i: number) => trocas[i] ?? trechos[i].acorde
+  const trechosDaCifra = useMemo(
+    () => trechos.map((t, i) => ({ inicio: t.inicio, fim: t.fim, cifra: (trocas[i] ?? t.acorde).cifra })),
+    [trechos, trocas],
+  )
 
   async function ouvirMelodia(comAcordes: boolean) {
     await motorDeSom.iniciar()
@@ -406,6 +411,12 @@ export default function CantoView() {
                   )
                 })}
               </ol>
+
+              <CifraComLetra
+                notas={notas}
+                trechos={trechosDaCifra}
+                tom={tomCantado.modo === 'maior' ? tonicaDestino : `${tonicaDestino}m`}
+              />
             </>
           )}
 

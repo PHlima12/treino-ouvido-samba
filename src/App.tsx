@@ -20,6 +20,7 @@ const etapas = [
   { numero: 10, nome: 'Minhas músicas', feita: false },
   { numero: 11, nome: 'Harmonia mais rica', feita: false },
   { numero: 12, nome: 'Melodias mais difíceis', feita: false },
+  { numero: 13, nome: 'Dicionário de acordes', feita: false },
 ]
 
 type Aba = 'treino' | 'progressoes' | 'cantar' | 'campo'
