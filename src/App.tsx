@@ -1,6 +1,8 @@
+import CampoHarmonicoView from './CampoHarmonicoView'
+
 const etapas = [
   { numero: 0, nome: 'Esqueleto no ar', feita: true },
-  { numero: 1, nome: 'Motor do campo harmônico', feita: false },
+  { numero: 1, nome: 'Motor do campo harmônico', feita: true },
   { numero: 2, nome: 'Som dos acordes', feita: false },
   { numero: 3, nome: 'Primeiro treino', feita: false },
   { numero: 4, nome: 'Progressões do samba', feita: false },
@@ -18,6 +20,8 @@ export default function App() {
           Aprenda a tirar música de ouvido pelo campo harmônico, em qualquer tom.
         </p>
       </header>
+
+      <CampoHarmonicoView />
 
       <section className="cartao">
         <h2>Em construção</h2>

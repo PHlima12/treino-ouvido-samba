@@ -23,3 +23,11 @@ Depois abra o endereço que aparecer no terminal (normalmente `http://localhost:
 ## Publicação
 
 A cada push na branch `main`, o GitHub Actions gera o site e publica no GitHub Pages (`.github/workflows/deploy.yml`).
+
+## Testes
+
+```bash
+npm test
+```
+
+Os testes conferem o campo harmônico nos 12 tons (maior, menor natural e menor harmônico), incluindo a grafia das notas.

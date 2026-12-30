@@ -26,12 +26,20 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 | Progresso | Salvo no próprio navegador (`localStorage`) | Sem servidor, sem login, sem custo | Fácil |
 | Hospedagem | GitHub Pages | Gratuito, publicação automática a cada push | Fácil |
 
+### Teoria: como o campo harmônico é calculado (Etapa 1)
+
+- Os acordes **não são decorados numa tabela**: o código empilha terças sobre a escala do tom e descobre a qualidade de cada acorde (maior, menor, 7, 7M, m7(b5)...) pelos intervalos. Assim todo tom sai correto pelo mesmo cálculo.
+- **Três escalas:** maior, menor natural e menor harmônico. O menor harmônico entra porque é dele que vem o **V7** do tom menor (E7 em Lá menor), o acorde que mais aparece no samba em tom menor.
+- **Cifra brasileira:** `7M`, `m7(b5)`, `°`. Graus em romano com a qualidade junto, como se fala na roda: `IIm7`, `V7`, `♭VII7`.
+- **Tons escolhidos** (grafia com menos acidentes): maiores C, D♭, D, E♭, E, F, F♯, G, A♭, A, B♭, B; menores C, C♯, D, E♭, E, F, F♯, G, G♯, A, B♭, B.
+- **Testes automáticos** conferem os 12 tons nas três escalas, incluindo a grafia (Si♭ em Fá maior, Mi♯ em Fá♯ maior). Eles rodam antes de cada publicação; se falharem, o site não é atualizado.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
 
 - [x] **Etapa 0 — Esqueleto no ar.** Projeto criado e publicado no GitHub Pages.
-- [ ] **Etapa 1 — Motor do campo harmônico.** Tom → 7 acordes com graus, maior e menor, 12 tons, com testes de grafia.
+- [x] **Etapa 1 — Motor do campo harmônico.** Tom → 7 acordes com graus, maior e menor, 12 tons, com testes de grafia.
 - [ ] **Etapa 2 — Som.** Tocar acorde com timbre de violão e a cadência de referência I–IV–V–I.
 - [ ] **Etapa 3 — Primeiro treino.** Tom aleatório → cadência → acorde → você escolhe o grau. Nível 1: só I, IV, V.
 - [ ] **Etapa 4 — Progressões do samba.** I–VIm–IIm–V7, V7 do IV, II7–V7, ida ao relativo menor.
