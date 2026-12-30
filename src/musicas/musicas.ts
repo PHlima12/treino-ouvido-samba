@@ -33,6 +33,8 @@ export interface MusicaSalva {
   trocas: Record<number, AcordeSugerido>
   letra: string
   ajustesDaCifra: AjustesDaCifra
+  /** "simples" ou "samba" (harmonia mais rica). Músicas antigas não têm: valem como "simples". */
+  estiloDaHarmonia?: 'simples' | 'samba'
   temGravacao: boolean
 }
 

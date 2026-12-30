@@ -618,3 +618,7 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
 
 .grau-da-sequencia { font-size: 0.85rem; font-weight: 700; color: #6b6b63; }
 .alternar-em-grade { align-self: end; margin: 0 0 0.6rem; }
+
+.acorde-do-trecho.passagem { margin-top: 0.2rem; padding-top: 0.35rem; border-top: 1px dashed #d8d1c2; }
+.acorde-do-trecho.passagem .cifra-grande { font-size: 1.1rem; color: #6b6b63; }
+.rotulo-passagem { font-size: 0.7rem; color: #6b6b63; }

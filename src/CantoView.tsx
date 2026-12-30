@@ -9,8 +9,9 @@ import { segmentarNotas, type NotaCantada } from './canto/notasDoCanto'
 import { estimarTons, type TomProvavel } from './canto/tom'
 import { notaNoTom } from './canto/transpor'
 import { estimarAndamento, ANDAMENTO_MAXIMO, ANDAMENTO_MINIMO } from './canto/andamento'
-import { harmonizar, type AcordeSugerido } from './canto/harmonizar'
-import { desenharAcorde, desenhoEmTexto } from './acordes/desenhos'
+import { harmonizar, notasEssenciais, type AcordeSugerido } from './canto/harmonizar'
+import { eventosDeAcorde, type EstiloDaHarmonia } from './canto/harmoniaRica'
+import { alturasDoDesenho, desenharAcorde, desenhoEmTexto } from './acordes/desenhos'
 import DiagramaDeAcorde from './acordes/DiagramaDeAcorde'
 import Braco from './acordes/Braco'
 import { melodiaNoBraco } from './acordes/posicoes'
@@ -64,6 +65,7 @@ export default function CantoView() {
   const [bpm, setBpm] = useState(90)
   const [temposPorCompasso, setTemposPorCompasso] = useState(2)
   const [compassosPorAcorde, setCompassosPorAcorde] = useState(1)
+  const [estiloDaHarmonia, setEstiloDaHarmonia] = useState<EstiloDaHarmonia>('samba')
   // Acordes que a pessoa trocou à mão, por posição do trecho.
   const [trocas, setTrocas] = useState<Record<number, AcordeSugerido>>({})
   const instrumento = useInstrumento()
@@ -144,6 +146,7 @@ export default function CantoView() {
     setTrocas(musica.trocas)
     setLetra(musica.letra)
     setAjustesDaCifra(musica.ajustesDaCifra)
+    setEstiloDaHarmonia(musica.estiloDaHarmonia ?? 'simples')
     setNotaSelecionada(0)
     setMusicaAberta({ id: musica.id, criadaEm: musica.criadaEm })
     setNomeDaMusica(musica.nome)
@@ -174,6 +177,7 @@ export default function CantoView() {
           trocas,
           letra,
           ajustesDaCifra,
+          estiloDaHarmonia,
           temGravacao: false,
         },
         // undefined = mantém a gravação já guardada; null = apaga
@@ -196,7 +200,7 @@ export default function CantoView() {
       return
     }
     setSituacaoDoSalvamento((s) => (s === 'salvo' ? 'nada' : s))
-  }, [tonicaDestino, bpm, temposPorCompasso, compassosPorAcorde, trocas, letra, ajustesDaCifra, tomCantado])
+  }, [tonicaDestino, bpm, temposPorCompasso, compassosPorAcorde, trocas, letra, ajustesDaCifra, tomCantado, estiloDaHarmonia])
 
   function escolherTomCantado(tom: TomProvavel) {
     setTomCantado(tom)
@@ -236,9 +240,23 @@ export default function CantoView() {
     [notas, tomCantado, tonicaDestino, bpm, temposPorCompasso, compassosPorAcorde],
   )
   const acordeDoTrecho = (i: number) => trocas[i] ?? trechos[i].acorde
+  // A sequência que soa (e vai para a cifra e o karaokê): com as trocas à mão e,
+  // no estilo "samba", com os acordes mais ricos e os diminutos de passagem.
+  const eventos = useMemo(
+    () =>
+      tomCantado
+        ? eventosDeAcorde(
+            trechos.map((t, i) => ({ ...t, acorde: trocas[i] ?? t.acorde })),
+            estiloDaHarmonia,
+            Note.chroma(tomCantado.tonica)!,
+            tonicaDestino,
+          )
+        : [],
+    [trechos, trocas, estiloDaHarmonia, tomCantado, tonicaDestino],
+  )
   const trechosDaCifra = useMemo(
-    () => trechos.map((t, i) => ({ inicio: t.inicio, fim: t.fim, cifra: (trocas[i] ?? t.acorde).cifra })),
-    [trechos, trocas],
+    () => eventos.map((e) => ({ inicio: e.inicio, fim: e.fim, cifra: e.acorde.cifra })),
+    [eventos],
   )
 
   async function ouvirMelodia(comAcordes: boolean) {
@@ -247,16 +265,19 @@ export default function CantoView() {
     const inicio = Math.min(notasNoTom[0]?.inicio ?? 0, comAcordes ? (trechos[0]?.inicio ?? 0) : Infinity)
     motorDeSom.tocarMelodia(
       notasNoTom.map((n) => ({ midi: n.midi, inicio: n.inicio - inicio, duracao: n.duracao })),
-      comAcordes
-        ? trechos.map((t, i) => ({ notas: acordeDoTrecho(i).notas, inicio: t.inicio - inicio, duracao: t.fim - t.inicio }))
-        : [],
+      comAcordes ? eventos.map((e) => ({ notas: e.acorde.notas, inicio: e.inicio - inicio, duracao: e.fim - e.inicio })) : [],
     )
   }
 
+  const desenhoDe = (acorde: AcordeSugerido) => desenharAcorde(acorde.notas, instrumento, notasEssenciais(acorde))
+
+  /** Toca exatamente a posição desenhada (ou o acorde, se não houver desenho). */
   async function ouvirAcorde(acorde: AcordeSugerido) {
     await motorDeSom.iniciar()
     motorDeSom.pararTudo()
-    motorDeSom.tocarAcorde(acorde.notas)
+    const desenho = desenhoDe(acorde)
+    if (desenho) motorDeSom.tocarAlturas(alturasDoDesenho(desenho, instrumento))
+    else motorDeSom.tocarAcorde(acorde.notas)
   }
 
   return (
@@ -459,6 +480,15 @@ export default function CantoView() {
                     +
                   </button>
                 </div>
+                <div className="controles uma-coluna">
+                  <label>
+                    Harmonia
+                    <select value={estiloDaHarmonia} onChange={(e) => setEstiloDaHarmonia(e.target.value as EstiloDaHarmonia)}>
+                      <option value="samba">Samba (7M, 9, 13, diminutos de passagem)</option>
+                      <option value="simples">Simples (acordes básicos)</option>
+                    </select>
+                  </label>
+                </div>
                 <div className="controles">
                   <label>
                     Compasso
@@ -484,7 +514,14 @@ export default function CantoView() {
               </div>
 
               <p className="sequencia-de-acordes">
-                {trechos.map((_, i) => paraExibir(acordeDoTrecho(i).cifra)).join(' | ')}
+                {trechos
+                  .map((_, i) =>
+                    eventos
+                      .filter((e) => e.trecho === i)
+                      .map((e) => paraExibir(e.acorde.cifra))
+                      .join(' '),
+                  )
+                  .join(' | ')}
               </p>
 
               <button type="button" className="botao-principal" onClick={() => ouvirMelodia(true)}>
@@ -494,9 +531,13 @@ export default function CantoView() {
 
               <ol className="trechos">
                 {trechos.map((trecho, i) => {
-                  const acorde = acordeDoTrecho(i)
-                  const desenho = desenharAcorde(acorde.notas, instrumento)
-                  const opcoes = [trecho.acorde, ...trecho.alternativas].filter((a) => a.cifra !== acorde.cifra).slice(0, 2)
+                  const base = acordeDoTrecho(i)
+                  const doTrecho = eventos.filter((e) => e.trecho === i)
+                  const acorde = doTrecho[0]?.acorde ?? base
+                  const passagem = doTrecho.find((e) => e.passagem)?.acorde
+                  const desenho = desenhoDe(acorde)
+                  const desenhoDaPassagem = passagem ? desenhoDe(passagem) : null
+                  const opcoes = [trecho.acorde, ...trecho.alternativas].filter((a) => a.cifra !== base.cifra).slice(0, 2)
                   return (
                     <li key={i} className="trecho">
                       <button type="button" className="acorde-do-trecho" onClick={() => ouvirAcorde(acorde)}>
@@ -505,6 +546,14 @@ export default function CantoView() {
                         {desenho && <DiagramaDeAcorde desenho={desenho} cifra={acorde.cifra} />}
                         {desenho && <span className="desenho-texto">{desenhoEmTexto(desenho)}</span>}
                       </button>
+                      {passagem && (
+                        <button type="button" className="acorde-do-trecho passagem" onClick={() => ouvirAcorde(passagem)}>
+                          <span className="rotulo-passagem">depois, passagem:</span>
+                          <span className="cifra-grande">{paraExibir(passagem.cifra)}</span>
+                          {desenhoDaPassagem && <DiagramaDeAcorde desenho={desenhoDaPassagem} cifra={passagem.cifra} />}
+                          {desenhoDaPassagem && <span className="desenho-texto">{desenhoEmTexto(desenhoDaPassagem)}</span>}
+                        </button>
+                      )}
                       <p className="notas-do-trecho">
                         {trecho.notas.length
                           ? trecho.notas.map((n) => nomeEmPortugues(notaNoTom(n.midi, tomCantado.tonica, tonicaDestino).nome)).join(' ')
@@ -542,12 +591,7 @@ export default function CantoView() {
                   <h3 className="subtitulo-secao">Sua voz com os acordes</h3>
                   <VozComAcordes
                     audio={gravacao}
-                    trechos={trechos.map((t, i) => ({
-                      inicio: t.inicio,
-                      fim: t.fim,
-                      cifra: acordeDoTrecho(i).cifra,
-                      notas: acordeDoTrecho(i).notas,
-                    }))}
+                    trechos={eventos.map((e) => ({ inicio: e.inicio, fim: e.fim, cifra: e.acorde.cifra, notas: e.acorde.notas }))}
                   />
                 </>
               )}

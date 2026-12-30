@@ -17,7 +17,21 @@ import type { ModoDoTom } from './tom'
  * e os acordes podem ser escritos direto no tom escolhido para tocar.
  */
 
-export type Qualidade = '' | 'm' | '7' | 'm7' | 'm7(b5)'
+export type Qualidade =
+  | ''
+  | 'm'
+  | '7'
+  | 'm7'
+  | 'm7(b5)'
+  // usadas na harmonia "samba" (mais rica)
+  | '7M'
+  | '6'
+  | 'm6'
+  | 'm7(9)'
+  | '7(9)'
+  | '7(13)'
+  | '7(b9)'
+  | '°'
 
 const INTERVALOS: Record<Qualidade, string[]> = {
   '': ['1P', '3M', '5P'],
@@ -25,6 +39,14 @@ const INTERVALOS: Record<Qualidade, string[]> = {
   '7': ['1P', '3M', '5P', '7m'],
   m7: ['1P', '3m', '5P', '7m'],
   'm7(b5)': ['1P', '3m', '5d', '7m'],
+  '7M': ['1P', '3M', '5P', '7M'],
+  '6': ['1P', '3M', '5P', '6M'],
+  m6: ['1P', '3m', '5P', '6M'],
+  'm7(9)': ['1P', '3m', '5P', '7m', '9M'],
+  '7(9)': ['1P', '3M', '5P', '7m', '9M'],
+  '7(13)': ['1P', '3M', '7m', '13M'],
+  '7(b9)': ['1P', '3M', '5P', '7m', '9m'],
+  '°': ['1P', '3m', '5d', '7d'],
 }
 
 export interface AcordePossivel {
@@ -110,6 +132,26 @@ export interface OpcoesDeHarmonizacao {
   temposPorCompasso: number
   /** Quantos compassos cada acorde dura (0,5 = meio compasso). */
   compassosPorAcorde: number
+}
+
+/** Notas que não podem faltar no desenho de cada qualidade (a quinta e, às vezes, a fundamental podem sair). */
+const ESSENCIAIS: Partial<Record<Qualidade, string[]>> = {
+  '7M': ['1P', '3M', '7M'],
+  '6': ['1P', '3M', '6M'],
+  m6: ['1P', '3m', '6M'],
+  'm7(9)': ['3m', '7m', '9M'],
+  '7(9)': ['3M', '7m', '9M'],
+  '7(13)': ['3M', '7m', '13M'],
+  '7(b9)': ['3M', '7m', '9m'],
+  '°': ['1P', '3m', '5d', '7d'],
+}
+
+/** Notas essenciais do acorde (para o desenho mostrar a nona do G7(9), por exemplo). Undefined = regra padrão. */
+export function notasEssenciais(acorde: AcordeSugerido): string[] | undefined {
+  const intervalos = ESSENCIAIS[acorde.qualidade]
+  if (!intervalos) return undefined
+  const todos = INTERVALOS[acorde.qualidade]
+  return intervalos.map((i) => acorde.notas[todos.indexOf(i)])
 }
 
 /** Escreve um acorde possível num tom: ("C", VIm) → Am com as notas A, C, E. */
