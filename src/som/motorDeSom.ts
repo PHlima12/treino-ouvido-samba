@@ -106,11 +106,11 @@ class MotorDeSom {
     return t0 + duracao
   }
 
-  /** Toca vários acordes em sequência. */
-  tocarSequencia(acordes: string[][], duracaoDeCada = 1.1): number {
+  /** Toca vários acordes em sequência e devolve quando a sequência termina. */
+  tocarSequencia(acordes: string[][], duracaoDeCada = 1.1, inicio?: number): number {
     const ctx = this.ctx
     if (!ctx) throw new Error('Chame iniciar() antes de tocar.')
-    let t = ctx.currentTime + 0.05
+    let t = inicio ?? ctx.currentTime + 0.05
     for (const notas of acordes) {
       this.tocarAcorde(notas, t, duracaoDeCada + 0.4)
       t += duracaoDeCada

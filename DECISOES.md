@@ -50,6 +50,14 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - O mesmo grau não sai duas vezes seguidas no mesmo tom, para não dar para "adivinhar".
 - Mudar um ajuste recomeça o treino e zera o placar.
 
+### Progressões (Etapa 4)
+
+- **Exercício:** cadência do tom, pausa, uma progressão de 3 ou 4 acordes; você escolhe qual progressão ouviu. Depois mostra os acordes no tom, uma dica do que ouvir e deixa comparar com a sua resposta.
+- **6 progressões em tom maior:** a volta (I–VIm–IIm–V7), sobe pro IV (I–I7–IV–I), ida ao relativo menor (I–III7–VIm), II7–V7 (I–II7–V7–I), VI7 pro IIm (I–VI7–IIm–V7) e IV menor (I–IV–IVm–I).
+- Cada acorde é descrito pela distância até a tônica e pela qualidade, então a mesma progressão vale para os 12 tons.
+- **Níveis:** 1 = as 3 mais diferentes entre si (volta, sobe pro IV, relativo) · 2 = + II7–V7 e VI7 pro IIm · 3 = todas.
+- **Fica para depois:** progressões em tom menor.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
@@ -58,7 +66,7 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - [x] **Etapa 1 — Motor do campo harmônico.** Tom → 7 acordes com graus, maior e menor, 12 tons, com testes de grafia.
 - [x] **Etapa 2 — Som.** Tocar acorde com timbre de violão e a cadência de referência I–IV–V–I.
 - [x] **Etapa 3 — Primeiro treino.** Tom aleatório → cadência → acorde → você escolhe o grau. Nível 1: só I, IV, V.
-- [ ] **Etapa 4 — Progressões do samba.** I–VIm–IIm–V7, V7 do IV, II7–V7, ida ao relativo menor.
+- [x] **Etapa 4 — Progressões do samba.** I–VIm–IIm–V7, V7 do IV, II7–V7, ida ao relativo menor.
 - [ ] **Etapa 5 — Desenho dos acordes.** Violão e cavaquinho (afinação Ré-Sol-Si-Ré).
 - [ ] **Etapa 6 — Progresso e offline.** Acertos por grau salvos; app instalável e funcionando no modo avião.
 

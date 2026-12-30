@@ -165,7 +165,7 @@ select {
 
 .abas {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.25rem;
   padding: 0.25rem;
   margin-bottom: 1rem;
@@ -263,3 +263,31 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
 .resultado .botao-principal { margin-top: 0.6rem; }
 
 .ajustes .controles + .alternar, .ajustes .alternar + .controles { margin-top: 0.75rem; }
+
+.respostas-progressao { display: grid; gap: 0.5rem; }
+
+.botao-progressao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.75rem 0.9rem;
+  border: 2px solid #1f3a2e;
+  border-radius: 0.8rem;
+  background: #fff;
+  color: #1f3a2e;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.botao-progressao:active:not(:disabled) { background: #1f3a2e; color: #fff; }
+.botao-progressao:disabled { cursor: default; }
+.botao-progressao.certa { background: #2e7d4f; border-color: #2e7d4f; color: #fff; }
+.botao-progressao.errada { background: #a23b2a; border-color: #a23b2a; color: #fff; }
+.botao-progressao.apagada { opacity: 0.4; }
+
+.nome-progressao { font-size: 1.05rem; font-weight: 700; }
+.graus-progressao { font-size: 0.9rem; opacity: 0.85; }
+
+.dica { font-size: 0.95rem; color: #4a4a44; }

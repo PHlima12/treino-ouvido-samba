@@ -1,18 +1,20 @@
 import { useState } from 'react'
 import CampoHarmonicoView from './CampoHarmonicoView'
+import ProgressoesView from './ProgressoesView'
 import TreinoView from './TreinoView'
+import { motorDeSom } from './som/motorDeSom'
 
 const etapas = [
   { numero: 0, nome: 'Esqueleto no ar', feita: true },
   { numero: 1, nome: 'Motor do campo harmônico', feita: true },
   { numero: 2, nome: 'Som dos acordes', feita: true },
   { numero: 3, nome: 'Primeiro treino', feita: true },
-  { numero: 4, nome: 'Progressões do samba', feita: false },
+  { numero: 4, nome: 'Progressões do samba', feita: true },
   { numero: 5, nome: 'Desenho dos acordes', feita: false },
   { numero: 6, nome: 'Progresso e uso offline', feita: false },
 ]
 
-type Aba = 'treino' | 'campo'
+type Aba = 'treino' | 'progressoes' | 'campo'
 
 export default function App() {
   const [aba, setAba] = useState<Aba>('treino')
@@ -28,15 +30,31 @@ export default function App() {
       </header>
 
       <nav className="abas" aria-label="Seções">
-        <button type="button" className={aba === 'treino' ? 'ativa' : ''} aria-pressed={aba === 'treino'} onClick={() => setAba('treino')}>
-          Treino
-        </button>
-        <button type="button" className={aba === 'campo' ? 'ativa' : ''} aria-pressed={aba === 'campo'} onClick={() => setAba('campo')}>
-          Campo harmônico
-        </button>
+        {(
+          [
+            ['treino', 'Graus'],
+            ['progressoes', 'Progressões'],
+            ['campo', 'Campo'],
+          ] as const
+        ).map(([id, rotulo]) => (
+          <button
+            key={id}
+            type="button"
+            className={aba === id ? 'ativa' : ''}
+            aria-pressed={aba === id}
+            onClick={() => {
+              motorDeSom.pararTudo()
+              setAba(id)
+            }}
+          >
+            {rotulo}
+          </button>
+        ))}
       </nav>
 
-      {aba === 'treino' ? <TreinoView /> : <CampoHarmonicoView />}
+      {aba === 'treino' && <TreinoView />}
+      {aba === 'progressoes' && <ProgressoesView />}
+      {aba === 'campo' && <CampoHarmonicoView />}
 
       <details className="cartao">
         <summary>Etapas do projeto</summary>
