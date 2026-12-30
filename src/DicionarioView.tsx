@@ -8,6 +8,7 @@ import Braco, { type MarcaNoBraco } from './acordes/Braco'
 import { motorDeSom, type Instrumento } from './som/motorDeSom'
 import { useInstrumento } from './som/useEstadoDoSom'
 import AvisoDeSom from './som/AvisoDeSom'
+import SequenciaDoTom from './acordes/SequenciaDoTom'
 
 const NIVEIS: { nivel: Nivel; titulo: string }[] = [
   { nivel: 'fácil', titulo: 'Fáceis' },
@@ -16,6 +17,15 @@ const NIVEIS: { nivel: Nivel; titulo: string }[] = [
 ]
 
 const CASAS_NO_BRACO = 12
+
+/**
+ * Em tom maior, alguns tons se escrevem com bemol (Ré♭ em vez de Dó♯, Lá♭ em vez de
+ * Sol♯): são os mesmos sons, mas com sustenido o campo teria notas como Mi♯ e Fá𝄪.
+ */
+function tonicaDaSequencia(fundamental: string, modo: 'maior' | 'menor-natural') {
+  if (modo === 'maior') return ({ 'C#': 'Db', 'G#': 'Ab' } as Record<string, string>)[fundamental] ?? fundamental
+  return fundamental
+}
 
 const nomeCompleto = (a: AcordeDoDicionario) => `${nomeEmPortugues(a.fundamental)} ${a.tipo.nome}`
 
@@ -44,6 +54,8 @@ export default function DicionarioView() {
   const [fundamental, setFundamental] = useState('C')
   const [tipoId, setTipoId] = useState('maior')
   const [posicao, setPosicao] = useState(0)
+  const [modoDaSequencia, setModoDaSequencia] = useState<'maior' | 'menor-natural'>('maior')
+  const [sequenciaComSetima, setSequenciaComSetima] = useState(false)
   const topo = useRef<HTMLDivElement>(null)
 
   const acordes = useMemo(() => TIPOS_DE_ACORDE.map((tipo) => montarAcorde(fundamental, tipo)), [fundamental])
@@ -92,6 +104,43 @@ export default function DicionarioView() {
           ))}
         </div>
 
+      </section>
+
+      <section className="cartao">
+        <h2>
+          Sequência do tom de {nomeEmPortugues(tonicaDaSequencia(fundamental, modoDaSequencia))}{' '}
+          {modoDaSequencia === 'maior' ? 'maior' : 'menor'}
+        </h2>
+        <p className="explicacao pequena">
+          Os acordes do campo harmônico, na ordem. Toque num desenho para ouvir.
+          {tonicaDaSequencia(fundamental, modoDaSequencia) !== fundamental &&
+            ` (Em tom maior, ${paraExibir(fundamental)} se escreve ${paraExibir(tonicaDaSequencia(fundamental, modoDaSequencia))}: é o mesmo som, com a grafia mais usada.)`}
+        </p>
+        <div className="controles">
+          <label>
+            Tom
+            <select
+              value={modoDaSequencia}
+              onChange={(e) => setModoDaSequencia(e.target.value as 'maior' | 'menor-natural')}
+            >
+              <option value="maior">Maior</option>
+              <option value="menor-natural">Menor</option>
+            </select>
+          </label>
+          <label className="alternar alternar-em-grade">
+            <input type="checkbox" checked={sequenciaComSetima} onChange={(e) => setSequenciaComSetima(e.target.checked)} />
+            Com sétima
+          </label>
+        </div>
+        <SequenciaDoTom
+          tonica={tonicaDaSequencia(fundamental, modoDaSequencia)}
+          modo={modoDaSequencia}
+          tetrade={sequenciaComSetima}
+        />
+      </section>
+
+      <section className="cartao">
+        <h2>Acordes de {nomeEmPortugues(fundamental)}</h2>
         <div className="acorde-escolhido" ref={topo}>
           <div className="acorde-escolhido-topo">
             <div>

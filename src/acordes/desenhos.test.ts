@@ -20,6 +20,11 @@ describe('desenhos de violão: as formas que todo mundo usa', () => {
   it('Bm = x24432 (pestana na 2ª)', () => expect(texto(['B', 'D', 'F#'], 'violao')).toBe('x24432'))
   it('C7 = x32310', () => expect(texto(['C', 'E', 'G', 'Bb'], 'violao')).toBe('x32310'))
   it('B7 = x21202', () => expect(texto(['B', 'D#', 'F#', 'A'], 'violao')).toBe('x21202'))
+  it('C#m = x46654 e G#m = 466444 (pestana, sem abafar a 1ª corda)', () => {
+    expect(texto(['C#', 'E', 'G#'], 'violao')).toBe('x46654')
+    expect(texto(['G#', 'B', 'D#'], 'violao')).toBe('466444')
+  })
+  it('B = x24442', () => expect(texto(['B', 'D#', 'F#'], 'violao')).toBe('x24442'))
   it('F: pestana na 1ª (133211) ou xx3211', () => expect(['133211', 'xx3211']).toContain(texto(['F', 'A', 'C'], 'violao')))
 })
 

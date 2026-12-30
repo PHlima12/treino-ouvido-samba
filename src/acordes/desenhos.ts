@@ -103,6 +103,7 @@ export function desenhosDoAcorde(notas: string[], instrumento: Instrumento, esse
 
   const encontrados: { casas: (number | null)[]; custo: number }[] = []
   const casas: (number | null)[] = []
+  let limiteComCordaSolta = 3
 
   // Busca corda por corda, da grave para a aguda, cortando caminhos impossíveis cedo.
   const buscar = (corda: number) => {
@@ -110,10 +111,12 @@ export function desenhosDoAcorde(notas: string[], instrumento: Instrumento, esse
       const tocadas = casas.flatMap((c, i) => (c === null ? [] : [(afinacao.cordas[i] + c) % 12]))
       if (!obrigatorias.every((o) => tocadas.includes(o))) return
       if (dedosNecessarios(casas) > 4) return
-      // Acima da 4ª casa, corda solta só vale como baixo (ex.: o Lá solto em x-0-11-9-10-9).
+      // Corda solta misturada com casas altas é desconfortável: só vale como baixo
+      // (ex.: o Lá solto em x-0-11-9-10-9). Primeiro procura com casas até a 3ª;
+      // se não achar nada, aceita até a 4ª.
       const maisAlta = Math.max(0, ...casas.filter((c): c is number => c !== null))
       const primeiraTocada = casas.findIndex((c) => c !== null)
-      if (maisAlta > 4 && casas.some((c, i) => c === 0 && i !== primeiraTocada)) return
+      if (maisAlta > limiteComCordaSolta && casas.some((c, i) => c === 0 && i !== primeiraTocada)) return
       // Sem a fundamental soa diferente: só aceita se ela pode faltar, e custa um pouco.
       const semFundamental = !tocadas.includes(fundamental)
       encontrados.push({ casas: [...casas], custo: custo(casas) + (semFundamental ? 0.6 : 0) })
@@ -126,7 +129,8 @@ export function desenhosDoAcorde(notas: string[], instrumento: Instrumento, esse
     const opcoes: (number | null)[] = []
     if (nenhumaTocadaAinda && corda < afinacao.podeAbafarGraves) opcoes.push(null)
     // A corda mais aguda pode ficar sem tocar se pelo menos 4 cordas soarem.
-    else if (ultimaCorda && afinacao.podeAbafarAguda && tocadasAteAqui >= 4) opcoes.push(null)
+    // (Só em acordes de 4 notas ou mais: nas tríades sempre há a pestana inteira.)
+    else if (ultimaCorda && afinacao.podeAbafarAguda && chromas.length >= 4 && tocadasAteAqui >= 4) opcoes.push(null)
     for (let casa = 0; casa <= ULTIMA_CASA; casa++) opcoes.push(casa)
 
     for (const casa of opcoes) {
@@ -145,6 +149,10 @@ export function desenhosDoAcorde(notas: string[], instrumento: Instrumento, esse
     }
   }
   buscar(0)
+  if (encontrados.length === 0) {
+    limiteComCordaSolta = 4
+    buscar(0)
+  }
 
   // O melhor de cada região do braço (posições a pelo menos 3 casas de distância).
   encontrados.sort((a, b) => a.custo - b.custo)

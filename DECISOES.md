@@ -112,6 +112,8 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Cada acorde:** nome por extenso, notas, desenho no violão ou no cavaquinho, outras posições em regiões diferentes do braço (◀ ▶), som da posição exata desenhada e o **braço inteiro com todas as notas do acorde** marcadas pela função (1, 3, 5, 7…), com a posição escolhida destacada.
 - **Notas essenciais por tipo:** cada tipo diz quais notas não podem faltar; a quinta (e, no cavaquinho, às vezes a fundamental) pode sair nos acordes de 5 notas, como se faz na prática. No violão, a 1ª corda pode ficar sem tocar (como em x6466x) se pelo menos 4 cordas soarem; acima da 4ª casa, corda solta só vale como baixo.
 - **Testado:** os 216 acordes (12 × 18) têm desenho tocável nos dois instrumentos, com as notas essenciais e sem notas erradas; formas conhecidas conferidas (C7M = x32000, Am7 = x02010, Bm7 = x20202, A7M = x02120…).
+- **Sequência do tom no dicionário:** ao escolher a nota, o primeiro bloco mostra os 7 acordes do campo harmônico daquele tom, na ordem (I, IIm, IIIm…), com o desenho de cada um; dá para trocar para tom menor e para com sétima. Em tom maior, Dó♯ e Sol♯ viram Ré♭ e Lá♭ (mesmo som, grafia mais usada), com aviso na tela.
+- **Ajustes nos desenhos:** corda solta (que não seja o baixo) só junto com casas até a 3ª (se não houver nenhuma forma assim, aceita até a 4ª); a 1ª corda do violão só fica sem tocar em acordes de 4 notas ou mais. Assim C♯m = x46654, G♯m = 466444, B = x24442.
 - **Aba Campo:** ganhou "Como tocar", com o desenho de cada acorde do campo harmônico no instrumento escolhido.
 - **Abas:** com 5 abas, elas quebram em duas linhas no celular, para nenhuma ficar escondida.
 

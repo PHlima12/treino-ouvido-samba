@@ -615,3 +615,6 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
 .acorde-proximo { font-size: 1.6rem; font-weight: 700; color: #6b6b63; line-height: 1.5; }
 .controles-voz { display: flex; gap: 0.5rem; align-items: center; }
 .controles-voz .botao-principal { margin: 0; }
+
+.grau-da-sequencia { font-size: 0.85rem; font-weight: 700; color: #6b6b63; }
+.alternar-em-grade { align-self: end; margin: 0 0 0.6rem; }
