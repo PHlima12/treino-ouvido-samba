@@ -1,4 +1,4 @@
-import { criarDetector, type Quadro } from './altura'
+import { criarDetector, volume, type Quadro } from './altura'
 import { abertoDentroDeOutroApp, ajudaDoMicrofone, type AjudaDoMicrofone, type MotivoDoErro } from './ajudaDoMicrofone'
 
 /**
@@ -56,7 +56,7 @@ export class Gravador {
   private quadros: Quadro[] = []
 
   /** Começa a gravar. Chame dentro de um toque na tela. `aoMedir` recebe cada medição (para mostrar a nota ao vivo). */
-  async comecar(aoMedir: (quadro: Quadro) => void, aoEsgotarTempo: () => void): Promise<void> {
+  async comecar(aoMedir: (quadro: Quadro, volume: number) => void, aoEsgotarTempo: () => void): Promise<void> {
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new ErroDeMicrofone(abertoDentroDeOutroApp(navegadorAtual()) ? 'dentro-de-outro-app' : 'sem-suporte')
     }
@@ -64,6 +64,12 @@ export class Gravador {
     // No iPhone, o modo "reprodução" (usado para tocar no silencioso) bloqueia o microfone.
     const sessao = sessaoDeAudio()
     if (sessao) sessao.type = 'play-and-record'
+
+    // O processador de áudio tem que nascer e ser liberado AINDA DENTRO DO TOQUE, antes
+    // de esperar a permissão do microfone: no iPhone, criado depois ele fica pausado
+    // e o app só "ouve" silêncio (nenhuma nota aparece).
+    this.ctx = new AudioContext()
+    void this.ctx.resume()
 
     try {
       try {
@@ -79,6 +85,8 @@ export class Gravador {
       }
     } catch (erro) {
       if (sessao) sessao.type = 'playback'
+      void this.ctx?.close()
+      this.ctx = null
       const nome = (erro as DOMException)?.name
       if (nome === 'NotAllowedError' || nome === 'SecurityError') throw new ErroDeMicrofone('bloqueado')
       if (nome === 'NotFoundError') throw new ErroDeMicrofone('sem-microfone')
@@ -87,8 +95,8 @@ export class Gravador {
       throw new ErroDeMicrofone('outro')
     }
 
-    this.ctx = new AudioContext()
-    void this.ctx.resume()
+    // Garante que está rodando (o iPhone pode ter pausado durante o pedido de permissão).
+    if (this.ctx.state !== 'running') await this.ctx.resume().catch(() => undefined)
     const origem = this.ctx.createMediaStreamSource(this.stream)
     const analisador = this.ctx.createAnalyser()
     analisador.fftSize = TAMANHO_DA_JANELA
@@ -123,7 +131,7 @@ export class Gravador {
       analisador.getFloatTimeDomainData(amostras)
       const quadro: Quadro = { tempo, midi: detectar(amostras, this.ctx!.sampleRate) }
       this.quadros.push(quadro)
-      aoMedir(quadro)
+      aoMedir(quadro, volume(amostras))
     }, INTERVALO_MS)
   }
 

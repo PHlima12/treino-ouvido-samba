@@ -66,6 +66,8 @@ export default function CantoView() {
   const [erro, setErro] = useState<AjudaDoMicrofone | null>(null)
   const [aoVivo, setAoVivo] = useState<string | null>(null)
   const [segundos, setSegundos] = useState(0)
+  const [nivel, setNivel] = useState(0)
+  const [ouviuAlgo, setOuviuAlgo] = useState(false)
   const [notas, setNotas] = useState<NotaCantada[]>([])
   const [tons, setTons] = useState<TomProvavel[]>([])
   const [tomCantado, setTomCantado] = useState<TomProvavel | null>(null)
@@ -101,14 +103,19 @@ export default function CantoView() {
     gravador.current = novo
     try {
       await novo.comecar(
-        (quadro) => {
+        (quadro, volume) => {
           setSegundos(Math.floor(quadro.tempo))
           setAoVivo(quadro.midi === null ? null : notaAoVivo(quadro.midi))
+          // Nível para o medidor (0 a 1) e o maior volume ouvido até agora.
+          setNivel(Math.min(1, volume * 8))
+          if (volume > 0.005) setOuviuAlgo(true)
         },
         () => parar(),
       )
       setSegundos(0)
       setAoVivo(null)
+      setNivel(0)
+      setOuviuAlgo(false)
       setFase('gravando')
     } catch (e) {
       setErro(
@@ -361,6 +368,15 @@ export default function CantoView() {
           <p className="nota-ao-vivo" aria-live="polite">
             {aoVivo ?? '…'}
           </p>
+          <div className="medidor" aria-hidden="true">
+            <span style={{ width: `${Math.round(nivel * 100)}%` }} />
+          </div>
+          {segundos >= 3 && !ouviuAlgo && (
+            <p className="erro" role="alert">
+              Não estou ouvindo nada. Confira se o microfone foi permitido e se nenhum outro app está usando, ou use
+              “Usar uma gravação do celular”.
+            </p>
+          )}
           <button type="button" className="botao-principal" onClick={parar}>
             ⏹ Parar
           </button>
