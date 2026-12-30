@@ -71,6 +71,8 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Tom provável:** compara o tempo em cada nota com os perfis de Krumhansl-Kessler dos 24 tons, com **peso extra para a última nota** (a melodia quase sempre termina na tônica). Mostra os 3 mais prováveis e **a pessoa escolhe**, porque tom maior e relativo menor costumam empatar.
 - **Transposição:** cada nota vira "distância da tônica"; no tom escolhido a grafia sai certa. Graus contados a partir da escala maior (no menor aparecem ♭3, ♭6, ♭7).
 - **iPhone:** enquanto grava, o áudio passa para o modo "tocar e gravar" (o modo de reprodução usado no silencioso bloqueia o microfone) e volta ao terminar.
+- **Pode cantar com a letra:** o app acompanha a altura da voz nas vogais; consoantes são ruídos curtos ignorados. O "lá-lá-lá" só ajuda em sílabas rápidas na mesma nota.
+- **Microfone bloqueado:** a mensagem de erro mostra os passos para o aparelho de quem usa (iPhone/Safari: "aA" → Ajustes do Site → Microfone; Android/Chrome: cadeado → Permissões), reconhece quando o app foi aberto dentro de outro aplicativo (Instagram, WhatsApp, app do Google…) e manda abrir no Safari ou Chrome, e avisa quando o microfone está ocupado por outro app.
 - **Testado** com uma gravação sintética do "Parabéns pra você" (com vibrato e cantada 20 cents acima) entrando como microfone: as 12 notas e o tom (Dó maior) saíram certos. Ainda falta testar com voz de verdade.
 
 ### Cante e descubra: acordes (Etapa 8)

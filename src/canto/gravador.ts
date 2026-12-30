@@ -1,4 +1,5 @@
 import { criarDetector, type Quadro } from './altura'
+import { abertoDentroDeOutroApp, ajudaDoMicrofone, type AjudaDoMicrofone, type MotivoDoErro } from './ajudaDoMicrofone'
 
 /**
  * Grava a voz pelo microfone e mede a altura ~50 vezes por segundo.
@@ -17,7 +18,19 @@ function sessaoDeAudio(): SessaoDeAudio | undefined {
   return (navigator as Navigator & { audioSession?: SessaoDeAudio }).audioSession
 }
 
-export class ErroDeMicrofone extends Error {}
+export class ErroDeMicrofone extends Error {
+  readonly ajuda: AjudaDoMicrofone
+
+  constructor(motivo: MotivoDoErro) {
+    const ajuda = ajudaDoMicrofone(motivo, { userAgent: navigator.userAgent, pontosDeToque: navigator.maxTouchPoints ?? 0 })
+    super(ajuda.titulo)
+    this.ajuda = ajuda
+  }
+}
+
+function navegadorAtual() {
+  return { userAgent: navigator.userAgent, pontosDeToque: navigator.maxTouchPoints ?? 0 }
+}
 
 export class Gravador {
   private ctx: AudioContext | null = null
@@ -28,7 +41,7 @@ export class Gravador {
   /** Começa a gravar. Chame dentro de um toque na tela. `aoMedir` recebe cada medição (para mostrar a nota ao vivo). */
   async comecar(aoMedir: (quadro: Quadro) => void, aoEsgotarTempo: () => void): Promise<void> {
     if (!navigator.mediaDevices?.getUserMedia) {
-      throw new ErroDeMicrofone('Este navegador não deixa usar o microfone aqui. Abra o app pelo endereço https do site.')
+      throw new ErroDeMicrofone(abertoDentroDeOutroApp(navegadorAtual()) ? 'dentro-de-outro-app' : 'sem-suporte')
     }
 
     // No iPhone, o modo "reprodução" (usado para tocar no silencioso) bloqueia o microfone.
@@ -36,20 +49,25 @@ export class Gravador {
     if (sessao) sessao.type = 'play-and-record'
 
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        // Sem os "tratamentos" de chamada de voz: eles distorcem notas longas.
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-      })
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({
+          // Sem os "tratamentos" de chamada de voz: eles distorcem notas longas.
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        })
+      } catch (erro) {
+        // Alguns aparelhos recusam essas opções: tenta de novo com o padrão.
+        const nome = (erro as DOMException)?.name
+        if (nome !== 'OverconstrainedError' && nome !== 'TypeError') throw erro
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      }
     } catch (erro) {
       if (sessao) sessao.type = 'playback'
       const nome = (erro as DOMException)?.name
-      if (nome === 'NotAllowedError' || nome === 'SecurityError') {
-        throw new ErroDeMicrofone(
-          'O microfone foi bloqueado. Permita o uso do microfone para este site nas configurações do navegador e tente de novo.',
-        )
-      }
-      if (nome === 'NotFoundError') throw new ErroDeMicrofone('Nenhum microfone encontrado neste aparelho.')
-      throw new ErroDeMicrofone('Não foi possível ligar o microfone.')
+      if (nome === 'NotAllowedError' || nome === 'SecurityError') throw new ErroDeMicrofone('bloqueado')
+      if (nome === 'NotFoundError') throw new ErroDeMicrofone('sem-microfone')
+      if (nome === 'NotReadableError' || nome === 'AbortError') throw new ErroDeMicrofone('ocupado')
+      if (nome === 'NotSupportedError') throw new ErroDeMicrofone(abertoDentroDeOutroApp(navegadorAtual()) ? 'dentro-de-outro-app' : 'sem-suporte')
+      throw new ErroDeMicrofone('outro')
     }
 
     this.ctx = new AudioContext()

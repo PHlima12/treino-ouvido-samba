@@ -4,6 +4,7 @@ import { nomeEmPortugues, paraExibir, TONICAS_MAIORES, TONICAS_MENORES } from '.
 import { motorDeSom } from './som/motorDeSom'
 import AvisoDeSom from './som/AvisoDeSom'
 import { ErroDeMicrofone, Gravador } from './canto/gravador'
+import type { AjudaDoMicrofone } from './canto/ajudaDoMicrofone'
 import { segmentarNotas, type NotaCantada } from './canto/notasDoCanto'
 import { estimarTons, type TomProvavel } from './canto/tom'
 import { notaNoTom } from './canto/transpor'
@@ -41,7 +42,7 @@ function notaAoVivo(midi: number) {
 export default function CantoView() {
   const gravador = useRef<Gravador | null>(null)
   const [fase, setFase] = useState<Fase>('inicio')
-  const [erro, setErro] = useState<string | null>(null)
+  const [erro, setErro] = useState<AjudaDoMicrofone | null>(null)
   const [aoVivo, setAoVivo] = useState<string | null>(null)
   const [segundos, setSegundos] = useState(0)
   const [notas, setNotas] = useState<NotaCantada[]>([])
@@ -77,7 +78,11 @@ export default function CantoView() {
       setAoVivo(null)
       setFase('gravando')
     } catch (e) {
-      setErro(e instanceof ErroDeMicrofone ? e.message : 'Não foi possível ligar o microfone.')
+      setErro(
+        e instanceof ErroDeMicrofone
+          ? e.ajuda
+          : { titulo: 'Não foi possível ligar o microfone.', passos: ['Recarregue a página e tente de novo.'] },
+      )
     }
   }
 
@@ -160,10 +165,11 @@ export default function CantoView() {
       {fase === 'inicio' && (
         <>
           <p className="explicacao">
-            Cante a música (com letra ou só com "lá-lá-lá") e o app descobre as notas e o tom. Depois você escolhe em
+            Cante a música (com a letra mesmo) e o app descobre as notas e o tom. Depois você escolhe em
             que tom quer tocar.
           </p>
           <ul className="dicas">
+            <li>Pode cantar com a letra. Cante devagar e segure um pouco cada nota.</li>
             <li>Cante num lugar silencioso, sem instrumento tocando junto.</li>
             <li>Vá até o fim da frase: a nota final ajuda a achar o tom.</li>
             <li>A sua voz é analisada no próprio celular e não é gravada nem enviada.</li>
@@ -410,9 +416,14 @@ export default function CantoView() {
       )}
 
       {erro && (
-        <p className="erro" role="alert">
-          {erro}
-        </p>
+        <div className="erro" role="alert">
+          <p className="erro-titulo">🎤 {erro.titulo}</p>
+          <ol>
+            {erro.passos.map((passo) => (
+              <li key={passo}>{passo}</li>
+            ))}
+          </ol>
+        </div>
       )}
     </section>
   )
