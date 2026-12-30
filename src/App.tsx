@@ -13,9 +13,13 @@ const etapas = [
   { numero: 3, nome: 'Primeiro treino', feita: true },
   { numero: 4, nome: 'Progressões do samba', feita: true },
   { numero: 5, nome: 'Desenho dos acordes', feita: false },
-  { numero: 6, nome: 'Progresso e uso offline', feita: false },
+  { numero: 6, nome: 'Progresso e uso offline', feita: true },
   { numero: 7, nome: 'Cante e descubra: notas e tom', feita: true },
   { numero: 8, nome: 'Cante e descubra: acordes', feita: true },
+  { numero: 9, nome: 'Notas da melodia no braço', feita: false },
+  { numero: 10, nome: 'Minhas músicas', feita: false },
+  { numero: 11, nome: 'Harmonia mais rica', feita: false },
+  { numero: 12, nome: 'Melodias mais difíceis', feita: false },
 ]
 
 type Aba = 'treino' | 'progressoes' | 'cantar' | 'campo'

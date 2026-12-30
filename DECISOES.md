@@ -82,6 +82,14 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Desenhos dos acordes (violão e cavaquinho):** calculados, não decorados. O app procura no braço a forma mais fácil: mais perto da cabeça, menos dedos (pestana conta como um, mas não pode passar por cima de corda solta), abertura de até 3 casas, cordas soltas só ajudando até a 3ª casa. No violão o baixo é sempre a fundamental e só as cordas graves podem ficar sem tocar; no cavaquinho as 4 cordas tocam. Os testes conferem as formas de sempre (C = x32010, Bm = x24432, cavaco C = 2012, F = 3213…).
 - **Testado** com melodias simuladas no microfone: a volta saiu C | Am | Dm | G7 | C com os desenhos certos no cavaco, e o Parabéns em 3/4 saiu G7 | C | G7 | G7 | C.
 
+### Progresso e uso sem internet (Etapa 6)
+
+- **Progresso no celular** (`localStorage`): acertos por grau (separando tom maior e menor) e por progressão, contados pelo acorde que **tocou**. O cartão "Seu progresso" mostra uma barra por item e destaca onde você mais erra (só depois de o item aparecer 5 vezes). Dados corrompidos não travam o app: o progresso recomeça do zero. Botão para zerar.
+- **App instalável e offline** com `vite-plugin-pwa`: guarda os arquivos do app na primeira visita e os sons de violão/cavaquinho na primeira vez que tocam (cache de até 1 ano); atualiza sozinho quando há versão nova. A aba Cantar não precisa de internet.
+- **Ícone próprio** (instrumento + nota musical nas cores do app) no lugar do logotipo do Vite.
+- **Testado** num celular simulado: com a internet desligada, o app abriu, o progresso continuou lá e violão e cavaquinho tocaram com os sons guardados.
+- **Aviso do `npm audit`:** 4 avisos de gravidade moderada no `minimatch`, usado pelo gerador do modo offline só na hora de montar o site (não vai para o celular). A correção sugerida rebaixaria o plugin para uma versão antiga; fica como está até sair uma versão corrigida.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
@@ -92,7 +100,7 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - [x] **Etapa 3 — Primeiro treino.** Tom aleatório → cadência → acorde → você escolhe o grau. Nível 1: só I, IV, V.
 - [x] **Etapa 4 — Progressões do samba.** I–VIm–IIm–V7, V7 do IV, II7–V7, ida ao relativo menor.
 - [ ] **Etapa 5 — Desenho dos acordes.** Violão e cavaquinho (afinação Ré-Sol-Si-Ré).
-- [ ] **Etapa 6 — Progresso e offline.** Acertos por grau salvos; app instalável e funcionando no modo avião.
+- [x] **Etapa 6 — Progresso e offline.** Acertos por grau salvos; app instalável e funcionando no modo avião.
 - [x] **Etapa 7 — Cante e descubra: notas e tom.** Você canta, o app acha as notas da melodia, sugere 2–3 tons prováveis, você escolhe o tom e vê as notas transpostas.
 - [x] **Etapa 8 — Cante e descubra: acordes.** Sugestão de um acorde por compasso (rascunho para conferir de ouvido), mostrado no cavaquinho e no violão.
 - [ ] **Etapa 9 — Notas da melodia no braço.** Cada nota cantada mostrada também no braço do violão e do cavaquinho (corda e casa), escolhendo posições perto uma da outra para a mão andar pouco. No cavaquinho, a melodia sobe uma oitava quando a voz for mais grave que o instrumento.

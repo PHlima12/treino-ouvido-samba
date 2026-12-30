@@ -4,6 +4,8 @@ import { cadencia } from './teoria/cadencia'
 import { acordesDaProgressao, PROGRESSOES_POR_NIVEL, type NivelDeProgressao, type Progressao } from './teoria/progressoes'
 import { motorDeSom } from './som/motorDeSom'
 import AvisoDeSom from './som/AvisoDeSom'
+import SeuProgresso from './progresso/SeuProgresso'
+import { progresso } from './progresso/useProgresso'
 import { novaRodadaDeProgressao, type ConfiguracaoDeProgressao, type RodadaDeProgressao } from './treino/rodadaDeProgressao'
 import { registrarResposta, type Placar } from './treino/treino'
 
@@ -53,7 +55,9 @@ export default function ProgressoesView() {
   function responder(opcao: Progressao) {
     if (!rodada || resposta) return
     setResposta(opcao)
-    setPlacar((p) => registrarResposta(p, opcao.id === rodada.alvo.id))
+    const acertou = opcao.id === rodada.alvo.id
+    setPlacar((p) => registrarResposta(p, acertou))
+    progresso.registrarProgressao(rodada.alvo.id, acertou)
   }
 
   const acertou = rodada && resposta ? resposta.id === rodada.alvo.id : null
@@ -201,6 +205,8 @@ export default function ProgressoesView() {
           Sortear o tom a cada rodada
         </label>
       </details>
+
+      <SeuProgresso tipo="progressoes" />
     </>
   )
 }

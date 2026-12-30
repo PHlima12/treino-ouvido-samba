@@ -447,3 +447,36 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
   font-size: 0.85rem;
   cursor: pointer;
 }
+
+.progresso .titulo-grupo { margin: 0.75rem 0 0.25rem; font-size: 0.85rem; font-weight: 700; color: #4a4a44; }
+
+.barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+
+.barras li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.rotulo-barra { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trilho { height: 0.55rem; border-radius: 999px; background: #eee8dc; overflow: hidden; }
+.preenchido { display: block; height: 100%; border-radius: 999px; background: #2e7d4f; }
+.barras li.dificil .preenchido { background: #a23b2a; }
+.barras li.dificil .rotulo-barra { color: #a23b2a; }
+.numero-barra { text-align: right; color: #6b6b63; font-variant-numeric: tabular-nums; }
+
+.destaque-dificil { margin: 0 0 0.5rem; padding: 0.5rem 0.7rem; border-radius: 0.6rem; background: #f7e6e2; font-size: 0.9rem; }
+
+.botao-zerar {
+  margin-top: 0.9rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #d8d1c2;
+  border-radius: 999px;
+  background: transparent;
+  color: #6b6b63;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}

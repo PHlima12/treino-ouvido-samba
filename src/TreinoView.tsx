@@ -3,6 +3,8 @@ import { nomeEmPortugues, paraExibir } from './teoria/campoHarmonico'
 import { cadencia } from './teoria/cadencia'
 import { motorDeSom } from './som/motorDeSom'
 import AvisoDeSom from './som/AvisoDeSom'
+import SeuProgresso from './progresso/SeuProgresso'
+import { progresso } from './progresso/useProgresso'
 import {
   DESCRICAO_DO_NIVEL,
   novaRodada,
@@ -64,7 +66,9 @@ export default function TreinoView() {
   function responder(opcao: OpcaoDeResposta) {
     if (!rodada || resposta) return
     setResposta(opcao)
-    setPlacar((p) => registrarResposta(p, opcao.posicao === rodada.alvo.posicao))
+    const acertou = opcao.posicao === rodada.alvo.posicao
+    setPlacar((p) => registrarResposta(p, acertou))
+    progresso.registrarGrau(rodada.escala, rodada.alvo.grau, acertou)
   }
 
   async function ouvir(notas: string[]) {
@@ -213,6 +217,8 @@ export default function TreinoView() {
           </div>
         )}
       </details>
+
+      <SeuProgresso tipo="graus" />
     </>
   )
 }

@@ -1,9 +1,51 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
 
-// "base" relativo: o site funciona tanto em
-// https://<usuario>.github.io/treino-ouvido-samba/ quanto localmente.
+// "base" relativo: o site funciona em qualquer endereço (Netlify, GitHub Pages ou local).
 export default defineConfig({
-  plugins: [react()],
   base: './',
+  plugins: [
+    react(),
+    // App instalável e que funciona sem internet:
+    // - guarda no celular os arquivos do app na primeira visita;
+    // - guarda os sons de violão/cavaquinho na primeira vez que tocam;
+    // - atualiza sozinho quando há versão nova (na próxima abertura com internet).
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icone.svg', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'Treino de Ouvido · Samba',
+        short_name: 'Treino Samba',
+        description: 'Aprenda a tirar música de ouvido pelo campo harmônico, no violão e no cavaquinho.',
+        lang: 'pt-BR',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#f6f1e7',
+        theme_color: '#1f3a2e',
+        icons: [
+          { src: 'icone-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icone-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icone-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        runtimeCaching: [
+          {
+            // Amostras de som (banco FluidR3): uma vez baixadas, não mudam.
+            urlPattern: ({ url }) => url.hostname === 'gleitz.github.io',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'sons-dos-instrumentos',
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
+      },
+    }),
+  ],
 })
