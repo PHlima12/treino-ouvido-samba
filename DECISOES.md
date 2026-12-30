@@ -95,11 +95,7 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - [ ] **Etapa 6 — Progresso e offline.** Acertos por grau salvos; app instalável e funcionando no modo avião.
 - [x] **Etapa 7 — Cante e descubra: notas e tom.** Você canta, o app acha as notas da melodia, sugere 2–3 tons prováveis, você escolhe o tom e vê as notas transpostas.
 - [x] **Etapa 8 — Cante e descubra: acordes.** Sugestão de um acorde por compasso (rascunho para conferir de ouvido), mostrado no cavaquinho e no violão.
-
-## Riscos e pontos de atenção
-
-1. **Som no iPhone:** o modo silencioso pode cortar o áudio da web. Testar na Etapa 2.
-2. **Licença das amostras de violão:** usar apenas sons de uso livre.
-3. **Grafia das notas:** grafia errada ensina errado. Os testes da Etapa 1 cobrem isso.
-4. **Crescer o escopo cedo demais:** o "Cante e descubra" (microfone) entrou como Etapas 7 e 8, a pedido. A sugestão de acordes é um rascunho: a mesma melodia aceita vários acordes e o app não sabe onde começa cada compasso.
-5. **Acordes do cavaquinho:** posições vêm de uma tabela revisada à mão, não geradas automaticamente.
+- [ ] **Etapa 9 — Notas da melodia no braço.** Cada nota cantada mostrada também no braço do violão e do cavaquinho (corda e casa), escolhendo posições perto uma da outra para a mão andar pouco. No cavaquinho, a melodia sobe uma oitava quando a voz for mais grave que o instrumento.
+- [ ] **Etapa 10 — Minhas músicas.** Salvar a música cantada com nome, tom, notas e acordes de cada trecho (incluindo as trocas); guardar a gravação da voz para tocar de volta com os acordes aparecendo na hora certa; digitar a letra de cada trecho e montar a cifra (letra com acordes) para copiar e compartilhar. Tudo no celular.
+- [ ] **Etapa 11 — Harmonia mais rica.** Versão "samba" dos acordes sugeridos: 7M, 6, m7, 9, 13, diminuto de passagem, SubV7, empréstimos (IVm6, ♭VII7) e baixo invertido, com desenho no cavaco e no violão (nos acordes de 5 notas, sai a nota que menos faz falta).
+- [ ] **Etapa 12 — Melodias mais difíceis.** Notas fora do tom, passagens rápidas e ornamentos: detecção mais fina para notas curtas e aviso das notas em que o app tem menos certeza.
