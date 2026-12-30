@@ -34,12 +34,14 @@ describe('tipos de acorde', () => {
 describe('formas conhecidas', () => {
   it('violão: C7M = x32000', () => expect(forma('C', '7M', 'violao')).toBe('x32000'))
   it('violão: Am7 = x02010', () => expect(forma('A', 'm7', 'violao')).toBe('x02010'))
-  it('violão: Bm7 = x20202', () => expect(forma('B', 'm7', 'violao')).toBe('x20202'))
+  it('violão: Bm7 = x24232 (pestana) ou x20202', () => expect(['x24232', 'x20202']).toContain(forma('B', 'm7', 'violao')))
   it('violão: Dm7 = xx0211', () => expect(forma('D', 'm7', 'violao')).toBe('xx0211'))
   it('violão: A7M = x02120', () => expect(forma('A', '7M', 'violao')).toBe('x02120'))
-  it('cavaquinho: G = 0000 e D7 = 0214', () => {
-    expect(forma('G', 'maior', 'cavaquinho')).toBe('0000')
-    expect(['0214', '0232', '4232']).toContain(forma('D', '7', 'cavaquinho'))
+  it('cavaquinho (pegadas do samba): G = 5435, D = 4234, D7 = 7577, B7 = 4244', () => {
+    expect(forma('G', 'maior', 'cavaquinho')).toBe('5435')
+    expect(forma('D', 'maior', 'cavaquinho')).toBe('4234')
+    expect(forma('D', '7', 'cavaquinho')).toBe('7577')
+    expect(forma('B', '7', 'cavaquinho')).toBe('4244')
   })
 })
 

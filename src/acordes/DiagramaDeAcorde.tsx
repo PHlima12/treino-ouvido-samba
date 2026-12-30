@@ -1,4 +1,5 @@
 import type { Desenho } from './desenhos'
+import { dedosDaPegada } from './cavaquinhoSamba'
 
 /**
  * Desenho do acorde no braço, como nas revistinhas de cifra:
@@ -11,6 +12,15 @@ const ESPACO_CORDA = 16
 const ALTURA_CASA = 20
 const MARGEM_ESQ = 22
 const MARGEM_TOPO = 18
+
+/** Há pestana (várias cordas na casa mais baixa, sem corda solta no meio)? */
+function temPestanaCalculada(desenho: Desenho): boolean {
+  const apertadas = desenho.casas.filter((c): c is number => c !== null && c > 0)
+  if (apertadas.length <= 4) return false
+  const menor = Math.min(...apertadas)
+  const naMenor = desenho.casas.flatMap((c, i) => (c === menor ? [i] : []))
+  return naMenor.length > 1
+}
 
 export default function DiagramaDeAcorde({ desenho, cifra }: { desenho: Desenho; cifra: string }) {
   const cordas = desenho.casas.length
@@ -31,6 +41,8 @@ export default function DiagramaDeAcorde({ desenho, cifra }: { desenho: Desenho;
     desenho.casas.slice(naMenor[0], naMenor[naMenor.length - 1] + 1).every((c) => c !== null && c >= menor)
 
   const textoDasCasas = desenho.casas.map((c) => (c === null ? 'x' : c)).join(' ')
+  // Número do dedo em cada bolinha (como nas tabelas), quando bastam 4 dedos sem pestana.
+  const dedos = temPestanaCalculada(desenho) ? null : dedosDaPegada(desenho.casas)
 
   return (
     <svg
@@ -76,7 +88,7 @@ export default function DiagramaDeAcorde({ desenho, cifra }: { desenho: Desenho;
         />
       ))}
 
-      {temPestana && (
+      {temPestana && !dedos && (
         <rect
           x={x(naMenor[0]) - 6}
           y={yCentroDaCasa(menor) - 6}
@@ -98,7 +110,16 @@ export default function DiagramaDeAcorde({ desenho, cifra }: { desenho: Desenho;
           return (
             <circle key={corda} cx={x(corda)} cy={MARGEM_TOPO - 9} r={3.5} fill="none" stroke="#1d1d1b" strokeWidth={1.2} />
           )
-        return <circle key={corda} cx={x(corda)} cy={yCentroDaCasa(casa)} r={6} fill="#1f3a2e" />
+        return (
+          <g key={corda}>
+            <circle cx={x(corda)} cy={yCentroDaCasa(casa)} r={6.5} fill="#1f3a2e" />
+            {dedos?.[corda] && (
+              <text x={x(corda)} y={yCentroDaCasa(casa) + 3.2} fontSize="8.5" fontWeight="700" textAnchor="middle" fill="#fff">
+                {dedos[corda]}
+              </text>
+            )}
+          </g>
+        )
       })}
     </svg>
   )

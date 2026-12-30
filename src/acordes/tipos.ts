@@ -31,7 +31,8 @@ const t = (id: string, sufixo: string, nome: string, intervalos: string[], essen
 export const TIPOS_DE_ACORDE: TipoDeAcorde[] = [
   t('maior', '', 'maior', ['1P', '3M', '5P'], ['1P', '3M', '5P'], 'fácil'),
   t('menor', 'm', 'menor', ['1P', '3m', '5P'], ['1P', '3m', '5P'], 'fácil'),
-  t('7', '7', 'com sétima', ['1P', '3M', '5P', '7m'], ['1P', '3M', '7m'], 'fácil'),
+  // Na sétima, a fundamental pode faltar (no cavaco de samba, B7 = 4244 e D7 = 7577 não têm a fundamental).
+  t('7', '7', 'com sétima', ['1P', '3M', '5P', '7m'], ['3M', '7m'], 'fácil'),
   t('m7', 'm7', 'menor com sétima', ['1P', '3m', '5P', '7m'], ['1P', '3m', '7m'], 'médio'),
   t('7M', '7M', 'com sétima maior', ['1P', '3M', '5P', '7M'], ['1P', '3M', '7M'], 'médio'),
   t('6', '6', 'com sexta', ['1P', '3M', '5P', '6M'], ['1P', '3M', '6M'], 'médio'),

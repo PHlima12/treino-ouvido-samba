@@ -643,3 +643,12 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
 
 .medidor { height: 0.6rem; margin: -0.25rem auto 1rem; max-width: 16rem; border-radius: 999px; background: #eee8dc; overflow: hidden; }
 .medidor span { display: block; height: 100%; border-radius: 999px; background: #2e7d4f; transition: width 80ms linear; }
+
+.linha-da-sequencia + .linha-da-sequencia { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid #eee8dc; }
+.cabecalho-da-linha { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.nome-da-linha { margin: 0; font-weight: 700; }
+.graus-da-linha { margin: 0; font-size: 0.8rem; color: #6b6b63; }
+.trechos.quatro-colunas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; margin-top: 0.5rem; }
+.quatro-colunas .trecho { padding: 0.35rem 0.2rem; }
+.quatro-colunas .cifra-grande { font-size: 1.05rem; }
+.quatro-colunas .desenho-texto { font-size: 0.7rem; }

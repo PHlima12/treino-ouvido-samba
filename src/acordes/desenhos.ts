@@ -1,5 +1,6 @@
 import { Note } from 'tonal'
 import type { Instrumento } from '../som/motorDeSom'
+import { pegadasDoAcorde, qualidadeDoCavaco } from './cavaquinhoSamba'
 
 /**
  * Acha o desenho de um acorde no braço do instrumento.
@@ -56,7 +57,7 @@ function dedosNecessarios(casas: (number | null)[]): number {
   return apertadas.length - (cordasNaMenor.length - 1)
 }
 
-function custo(casas: (number | null)[]): number {
+function custo(casas: (number | null)[], instrumento: Instrumento = 'violao'): number {
   const apertadas = casas.filter((c): c is number => c !== null && c > 0)
   const soltas = casas.filter((c) => c === 0).length
   const abafadas = casas.filter((c) => c === null).length
@@ -65,7 +66,8 @@ function custo(casas: (number | null)[]): number {
   // Cordas soltas ajudam nos acordes "de primeira posição" (até a 3ª casa).
   // Misturadas com casas mais altas, viram uma abertura de mão desconfortável.
   const maisAlta = apertadas.length ? Math.max(...apertadas) : 0
-  const efeitoDasSoltas = maisAlta <= 3 ? -0.3 : 0.4
+  // No cavaco de samba, os acordes são fechados: corda solta só em último caso.
+  const efeitoDasSoltas = instrumento === 'cavaquinho' ? 0.6 : maisAlta <= 3 ? -0.3 : 0.4
   return posicao * 1 + dedosNecessarios(casas) * 0.4 + abertura * 0.3 + abafadas * 0.5 + soltas * efeitoDasSoltas
 }
 
@@ -74,6 +76,30 @@ function notasObrigatoriasPadrao(chromas: number[]): number[] {
   if (chromas.length <= 3) return chromas
   const quintaDiminuta = (chromas[2] - chromas[0] + 12) % 12 === 6
   return quintaDiminuta ? chromas : [chromas[0], chromas[1], chromas[3]]
+}
+
+/**
+ * Acordes de violão que se tocam "abertos" (com corda solta), como em qualquer
+ * método. Os outros vão com pestana, sem corda solta: no samba, Gm é 355333,
+ * B♭ é x13331, Cm é x35543 (e não 310033, x10331, x31013, que soam certo mas
+ * ninguém toca).
+ */
+const ABERTOS_NO_VIOLAO = new Set([
+  'C', 'A', 'G', 'E', 'D', 'Am', 'Em', 'Dm',
+  'C7', 'A7', 'G7', 'E7', 'D7', 'B7', 'Am7', 'Em7', 'Dm7',
+  'C7M', 'A7M', 'D7M', 'G7M',
+])
+const NOMES_DAS_NOTAS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+const SUFIXO_POR_INTERVALOS: Record<string, string> = {
+  '0,4,7': '', '0,3,7': 'm', '0,4,7,10': '7', '0,3,7,10': 'm7', '0,4,7,11': '7M',
+}
+
+/** Este acorde se toca aberto no violão? (ex.: Am sim; Gm, B♭, Cm não) */
+function tocaAbertoNoViolao(chromas: number[]): boolean {
+  const raiz = chromas[0]
+  const intervalos = [...new Set(chromas.map((c) => (((c - raiz) % 12) + 12) % 12))].sort((a, b) => a - b).join(',')
+  const sufixo = SUFIXO_POR_INTERVALOS[intervalos]
+  return sufixo !== undefined && ABERTOS_NO_VIOLAO.has(NOMES_DAS_NOTAS[raiz] + sufixo)
 }
 
 const memoria = new Map<string, Desenho[]>()
@@ -95,6 +121,27 @@ export function desenhosDoAcorde(notas: string[], instrumento: Instrumento, esse
   const guardado = memoria.get(chave)
   if (guardado) return guardado.slice(0, quantos)
 
+  // Cavaquinho, acordes maiores, menores e com sétima: as pegadas do samba
+  // (as das tabelas de sequência), e não as calculadas.
+  const qualidade = instrumento === 'cavaquinho' ? qualidadeDoCavaco(notas) : null
+  if (qualidade !== null) {
+    const pegadas: Desenho[] = []
+    const exigidas = (essenciais ?? []).map((n) => Note.chroma(n)!)
+    const cordasDoCavaco = AFINACOES.cavaquinho.cordas
+    for (const casas of pegadasDoAcorde(notas[0], qualidade)) {
+      const tocadas = casas.map((c, i) => (cordasDoCavaco[i] + c) % 12)
+      if (!exigidas.every((e) => tocadas.includes(e))) continue
+      const inicio = Math.min(...casas.filter((c) => c > 0).concat([99]))
+      const casaInicial = inicio === 99 ? 0 : inicio
+      if (pegadas.some((p) => Math.abs(p.casaInicial - casaInicial) < 3)) continue
+      pegadas.push({ casas, casaInicial })
+    }
+    if (pegadas.length) {
+      memoria.set(chave, pegadas)
+      return pegadas.slice(0, quantos)
+    }
+  }
+
   const afinacao = AFINACOES[instrumento]
   const chromas = notas.map((n) => Note.chroma(n)!)
   const permitidas = new Set(chromas)
@@ -104,6 +151,8 @@ export function desenhosDoAcorde(notas: string[], instrumento: Instrumento, esse
   const encontrados: { casas: (number | null)[]; custo: number }[] = []
   const casas: (number | null)[] = []
   let limiteComCordaSolta = 3
+  // No violão, corda solta só nos acordes que se tocam abertos (os outros vão com pestana).
+  let semCordaSolta = instrumento === 'violao' && !tocaAbertoNoViolao(chromas)
 
   // Busca corda por corda, da grave para a aguda, cortando caminhos impossíveis cedo.
   const buscar = (corda: number) => {
@@ -117,9 +166,10 @@ export function desenhosDoAcorde(notas: string[], instrumento: Instrumento, esse
       const maisAlta = Math.max(0, ...casas.filter((c): c is number => c !== null))
       const primeiraTocada = casas.findIndex((c) => c !== null)
       if (maisAlta > limiteComCordaSolta && casas.some((c, i) => c === 0 && i !== primeiraTocada)) return
+      if (semCordaSolta && casas.some((c) => c === 0)) return
       // Sem a fundamental soa diferente: só aceita se ela pode faltar, e custa um pouco.
       const semFundamental = !tocadas.includes(fundamental)
-      encontrados.push({ casas: [...casas], custo: custo(casas) + (semFundamental ? 0.6 : 0) })
+      encontrados.push({ casas: [...casas], custo: custo(casas, instrumento) + (semFundamental ? 0.6 : 0) })
       return
     }
 
@@ -151,6 +201,10 @@ export function desenhosDoAcorde(notas: string[], instrumento: Instrumento, esse
   buscar(0)
   if (encontrados.length === 0) {
     limiteComCordaSolta = 4
+    buscar(0)
+  }
+  if (encontrados.length === 0 && semCordaSolta) {
+    semCordaSolta = false
     buscar(0)
   }
 

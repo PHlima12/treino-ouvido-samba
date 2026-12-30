@@ -159,6 +159,15 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **"Usar uma gravação do celular":** analisa um arquivo de áudio (app Gravador, WhatsApp...) do mesmo jeito que o microfone, para quando o microfone não estiver disponível.
 - **Página de artefato do Claude:** funciona no Safari (claude.ai no navegador) com a capacidade de microfone; dentro do app do Claude o microfone não funciona (use o arquivo). Lá não funcionam a letra automática (bloqueia o download do modelo) nem o modo offline.
 
+### Sequência e pegadas no padrão das tabelas de samba
+
+- **O que estava errado:** a "sequência do tom" mostrava o campo harmônico (7 acordes), e os desenhos do cavaquinho preferiam cordas soltas (D 0234, G 0000, Em 2002), que soam certo mas não são o jeito de tocar cavaco no samba.
+- **Sequência de cada tom (aba Acordes):** 3 linhas de 4 acordes, como nas tabelas de cavaco: 1ª I – VI7 – IIm – V7 (a volta); 2ª Vm – I7 – IV – IVm (caída para o IV); 3ª IIIm – VI7 – IIm – V7 (caída pelo III).
+- **Pegadas do cavaquinho** tiradas da tabela de Ré maior que a pessoa mostrou (D 4234, G 5435, Em 5455, Am 7557, B7 4244, A7 5657) e arrastadas pelo braço para os outros tons. Na sequência, a mão anda pouco, fica na região do samba (até a 7ª casa) e acorde repetido usa a mesma posição. Quando nenhuma pegada do padrão fica fechada e baixa no braço, entram pegadas do mesmo estilo (fechadas, 4ª e 1ª corda na mesma casa, ex.: Bm 4434). **Testado:** a sequência de Ré sai idêntica à tabela (12 de 12, com os dedos); a de Dó sai com as formas clássicas (C 2012, A7 2022, Dm 3233, G7 3435...).
+- **Número do dedo** em cada bolinha (1 = indicador … 4 = mindinho), como nas tabelas; a barra de pestana só aparece quando não dá para numerar com 4 dedos.
+- **Sétima sem fundamental:** no cavaco de samba, B7 = 4244 e D7 = 7577 não têm a fundamental; a sétima passa a exigir só terça e sétima.
+- **Violão:** corda solta só nos acordes que se tocam abertos (C, A, G, E, D, Am, Em, Dm, A7, E7, D7, G7, C7, B7, Am7, Em7, Dm7, C7M, A7M, D7M, G7M); os outros com pestana (Gm 355333, B♭ x13331, Cm x35543).
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas

@@ -17,6 +17,11 @@ describe('desenhos de violão: as formas que todo mundo usa', () => {
   it('Dm = xx0231', () => expect(texto(['D', 'F', 'A'], 'violao')).toBe('xx0231'))
   it('G7 = 320001', () => expect(texto(['G', 'B', 'D', 'F'], 'violao')).toBe('320001'))
   it('E7 = 020100', () => expect(texto(['E', 'G#', 'B', 'D'], 'violao')).toBe('020100'))
+  it('Gm = 355333, Bb = x13331, Cm = x35543 (pestana, e não posições com corda solta)', () => {
+    expect(texto(['G', 'Bb', 'D'], 'violao')).toBe('355333')
+    expect(texto(['Bb', 'D', 'F'], 'violao')).toBe('x13331')
+    expect(texto(['C', 'Eb', 'G'], 'violao')).toBe('x35543')
+  })
   it('Bm = x24432 (pestana na 2ª)', () => expect(texto(['B', 'D', 'F#'], 'violao')).toBe('x24432'))
   it('C7 = x32310', () => expect(texto(['C', 'E', 'G', 'Bb'], 'violao')).toBe('x32310'))
   it('B7 = x21202', () => expect(texto(['B', 'D#', 'F#', 'A'], 'violao')).toBe('x21202'))
@@ -29,15 +34,15 @@ describe('desenhos de violão: as formas que todo mundo usa', () => {
 })
 
 describe('desenhos de cavaquinho (Ré-Sol-Si-Ré)', () => {
-  it('G = 0000 (cordas soltas)', () => expect(texto(['G', 'B', 'D'], 'cavaquinho')).toBe('0000'))
+  it('G = 5435 (pegada fechada do samba)', () => expect(texto(['G', 'B', 'D'], 'cavaquinho')).toBe('5435'))
   it('C = 2012', () => expect(texto(['C', 'E', 'G'], 'cavaquinho')).toBe('2012'))
-  it('D = 0234', () => expect(texto(['D', 'F#', 'A'], 'cavaquinho')).toBe('0234'))
-  it('Am = 2212', () => expect(texto(['A', 'C', 'E'], 'cavaquinho')).toBe('2212'))
-  it('Em = 2002', () => expect(texto(['E', 'G', 'B'], 'cavaquinho')).toBe('2002'))
-  it('G7 = 0003 ou 3000', () => expect(['0003', '3000']).toContain(texto(['G', 'B', 'D', 'F'], 'cavaquinho')))
+  it('D = 4234', () => expect(texto(['D', 'F#', 'A'], 'cavaquinho')).toBe('4234'))
+  it('Am = 7557', () => expect(texto(['A', 'C', 'E'], 'cavaquinho')).toBe('7557'))
+  it('Em = 5455', () => expect(texto(['E', 'G', 'B'], 'cavaquinho')).toBe('5455'))
+  it('G7 = 3435', () => expect(texto(['G', 'B', 'D', 'F'], 'cavaquinho')).toBe('3435'))
   it('F = 3213', () => expect(texto(['F', 'A', 'C'], 'cavaquinho')).toBe('3213'))
   it('Bm = 4434 ou 4400', () => expect(['4434', '4400']).toContain(texto(['B', 'D', 'F#'], 'cavaquinho')))
-  it('D7 = 0214 ou 0232', () => expect(['0214', '0232', '4232']).toContain(texto(['D', 'F#', 'A', 'C'], 'cavaquinho')))
+  it('D7 = 7577', () => expect(texto(['D', 'F#', 'A', 'C'], 'cavaquinho')).toBe('7577'))
 })
 
 describe('pestana', () => {
