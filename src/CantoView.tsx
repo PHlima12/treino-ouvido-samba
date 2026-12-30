@@ -298,8 +298,26 @@ export default function CantoView() {
                 </div>
                 <Braco
                   instrumento={instrumento}
-                  atual={noBraco.posicoes[selecionada] ?? null}
-                  proximas={noBraco.posicoes.slice(selecionada + 1, selecionada + 4)}
+                  foco={noBraco.posicoes[selecionada]?.casa ?? 0}
+                  descricao={
+                    noBraco.posicoes[selecionada]
+                      ? `${noBraco.posicoes[selecionada].numeroDaCorda}ª corda, ${noBraco.posicoes[selecionada].casa === 0 ? 'solta' : `casa ${noBraco.posicoes[selecionada].casa}`}`
+                      : 'braço'
+                  }
+                  marcas={[
+                    // as próximas notas (sem repetir a mesma posição), numeradas
+                    ...noBraco.posicoes
+                      .slice(selecionada + 1, selecionada + 4)
+                      .map((p, i) => ({ ...p, rotulo: String(i + 1), estilo: 'normal' as const }))
+                      .filter((p, i, lista) => {
+                        const atual = noBraco.posicoes[selecionada]
+                        const mesma = (q: { corda: number; casa: number }) => q.corda === p.corda && q.casa === p.casa
+                        return !(atual && mesma(atual)) && lista.findIndex(mesma) === i
+                      }),
+                    ...(noBraco.posicoes[selecionada]
+                      ? [{ ...noBraco.posicoes[selecionada], rotulo: '●', estilo: 'destaque' as const }]
+                      : []),
+                  ]}
                 />
                 {noBraco.oitavas !== 0 && (
                   <p className="explicacao pequena">

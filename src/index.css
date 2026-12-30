@@ -164,8 +164,8 @@ select {
 }
 
 .abas {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   padding: 0.25rem;
   margin-bottom: 1rem;
@@ -174,8 +174,10 @@ select {
 }
 
 .abas button {
-  padding: 0.6rem 0.2rem;
+  flex: 1 1 auto;
+  padding: 0.55rem 0.6rem;
   font-size: 0.9rem;
+  white-space: nowrap;
   border: 0;
   border-radius: 0.6rem;
   background: transparent;
@@ -545,3 +547,30 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
 .acorde-na-cifra.selecionado { background: #c4570c; color: #fff; }
 
 .mover-acorde { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin: 0.5rem 0; }
+
+.fundamentais { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.35rem; margin-bottom: 1rem; }
+.fundamentais button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.35rem 0.1rem;
+  border: 1px solid #d8d1c2;
+  border-radius: 0.6rem;
+  background: #fbf9f4;
+  color: #1f3a2e;
+  font: inherit;
+  cursor: pointer;
+}
+.fundamentais button.ativo { background: #1f3a2e; border-color: #1f3a2e; color: #f6f1e7; }
+.cifra-fundamental { font-weight: 800; font-size: 1rem; }
+.nome-fundamental { font-size: 0.7rem; opacity: 0.8; }
+
+.acorde-escolhido { padding-top: 0.75rem; border-top: 1px solid #eee8dc; scroll-margin-top: 1rem; }
+.acorde-escolhido-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+.cifra-escolhida { margin: 0; font-size: 2.2rem; font-weight: 800; color: #1f3a2e; line-height: 1.1; }
+.nome-escolhido { margin: 0.15rem 0; font-weight: 600; }
+.notas-escolhido { margin: 0; font-size: 0.9rem; color: #6b6b63; }
+.posicoes { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0.6rem 0; font-size: 0.9rem; }
+.posicoes code { font-size: 0.85rem; }
+.titulo-braco { margin-top: 0.6rem; }
+.trecho.escolhido { border-color: #a23b2a; background: #fff; }

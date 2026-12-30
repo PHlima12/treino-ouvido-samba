@@ -16,14 +16,16 @@ export interface Afinacao {
   nomes: string[]
   /** Pode deixar cordas graves sem tocar (violão sim, cavaquinho não). */
   podeAbafarGraves: number
+  /** Pode deixar a corda mais aguda sem tocar (comum em acordes com nona no violão). */
+  podeAbafarAguda: boolean
   /** A nota mais grave tocada tem que ser a fundamental. */
   baixoNaFundamental: boolean
 }
 
 export const AFINACOES: Record<Instrumento, Afinacao> = {
   // Ré-Sol-Si-Ré, a afinação mais comum do cavaquinho.
-  cavaquinho: { cordas: [62, 67, 71, 74], nomes: ['D', 'G', 'B', 'D'], podeAbafarGraves: 0, baixoNaFundamental: false },
-  violao: { cordas: [40, 45, 50, 55, 59, 64], nomes: ['E', 'A', 'D', 'G', 'B', 'E'], podeAbafarGraves: 2, baixoNaFundamental: true },
+  cavaquinho: { cordas: [62, 67, 71, 74], nomes: ['D', 'G', 'B', 'D'], podeAbafarGraves: 0, podeAbafarAguda: false, baixoNaFundamental: false },
+  violao: { cordas: [40, 45, 50, 55, 59, 64], nomes: ['E', 'A', 'D', 'G', 'B', 'E'], podeAbafarGraves: 2, podeAbafarAguda: true, baixoNaFundamental: true },
 }
 
 export interface Desenho {
@@ -67,26 +69,39 @@ function custo(casas: (number | null)[]): number {
   return posicao * 1 + dedosNecessarios(casas) * 0.4 + abertura * 0.3 + abafadas * 0.5 + soltas * efeitoDasSoltas
 }
 
-/** Notas que não podem faltar: tríade inteira; na tétrade, fundamental, terça e sétima (a quinta é opcional, menos na m7(b5)). */
-function notasObrigatorias(chromas: number[]): number[] {
+/** Notas que não podem faltar (padrão): tríade inteira; na tétrade, fundamental, terça e sétima (a quinta é opcional, menos na m7(b5)). */
+function notasObrigatoriasPadrao(chromas: number[]): number[] {
   if (chromas.length <= 3) return chromas
   const quintaDiminuta = (chromas[2] - chromas[0] + 12) % 12 === 6
   return quintaDiminuta ? chromas : [chromas[0], chromas[1], chromas[3]]
 }
 
-const memoria = new Map<string, Desenho | null>()
+const memoria = new Map<string, Desenho[]>()
 
-export function desenharAcorde(notas: string[], instrumento: Instrumento): Desenho | null {
-  const chave = `${instrumento}:${notas.join(',')}`
-  if (memoria.has(chave)) return memoria.get(chave)!
+const casaInicialDe = (casas: (number | null)[]) => {
+  const apertadas = casas.filter((c): c is number => c !== null && c > 0)
+  return apertadas.length ? Math.min(...apertadas) : 0
+}
+
+/**
+ * Procura os desenhos de um acorde no braço, do mais fácil para o mais difícil,
+ * em regiões diferentes do braço (para mostrar "outras posições").
+ *
+ * `essenciais`: notas que não podem faltar (as outras, como a quinta, podem sair).
+ * Se não vier, usa a regra padrão: tríade inteira; tétrade sem a quinta.
+ */
+export function desenhosDoAcorde(notas: string[], instrumento: Instrumento, essenciais?: string[], quantos = 3): Desenho[] {
+  const chave = `${instrumento}:${notas.join(',')}:${(essenciais ?? []).join(',')}`
+  const guardado = memoria.get(chave)
+  if (guardado) return guardado.slice(0, quantos)
 
   const afinacao = AFINACOES[instrumento]
   const chromas = notas.map((n) => Note.chroma(n)!)
   const permitidas = new Set(chromas)
-  const obrigatorias = notasObrigatorias(chromas)
+  const obrigatorias = essenciais ? essenciais.map((n) => Note.chroma(n)!) : notasObrigatoriasPadrao(chromas)
   const fundamental = chromas[0]
 
-  let melhor: { casas: (number | null)[]; custo: number } | null = null
+  const encontrados: { casas: (number | null)[]; custo: number }[] = []
   const casas: (number | null)[] = []
 
   // Busca corda por corda, da grave para a aguda, cortando caminhos impossíveis cedo.
@@ -95,14 +110,23 @@ export function desenharAcorde(notas: string[], instrumento: Instrumento): Desen
       const tocadas = casas.flatMap((c, i) => (c === null ? [] : [(afinacao.cordas[i] + c) % 12]))
       if (!obrigatorias.every((o) => tocadas.includes(o))) return
       if (dedosNecessarios(casas) > 4) return
-      const valor = custo(casas)
-      if (!melhor || valor < melhor.custo) melhor = { casas: [...casas], custo: valor }
+      // Acima da 4ª casa, corda solta só vale como baixo (ex.: o Lá solto em x-0-11-9-10-9).
+      const maisAlta = Math.max(0, ...casas.filter((c): c is number => c !== null))
+      const primeiraTocada = casas.findIndex((c) => c !== null)
+      if (maisAlta > 4 && casas.some((c, i) => c === 0 && i !== primeiraTocada)) return
+      // Sem a fundamental soa diferente: só aceita se ela pode faltar, e custa um pouco.
+      const semFundamental = !tocadas.includes(fundamental)
+      encontrados.push({ casas: [...casas], custo: custo(casas) + (semFundamental ? 0.6 : 0) })
       return
     }
 
     const nenhumaTocadaAinda = casas.every((c) => c === null)
+    const ultimaCorda = corda === afinacao.cordas.length - 1
+    const tocadasAteAqui = casas.filter((c) => c !== null).length
     const opcoes: (number | null)[] = []
     if (nenhumaTocadaAinda && corda < afinacao.podeAbafarGraves) opcoes.push(null)
+    // A corda mais aguda pode ficar sem tocar se pelo menos 4 cordas soarem.
+    else if (ultimaCorda && afinacao.podeAbafarAguda && tocadasAteAqui >= 4) opcoes.push(null)
     for (let casa = 0; casa <= ULTIMA_CASA; casa++) opcoes.push(casa)
 
     for (const casa of opcoes) {
@@ -122,15 +146,28 @@ export function desenharAcorde(notas: string[], instrumento: Instrumento): Desen
   }
   buscar(0)
 
-  const resultado: Desenho | null = melhor
-    ? {
-        casas: (melhor as { casas: (number | null)[] }).casas,
-        casaInicial: Math.min(...(melhor as { casas: (number | null)[] }).casas.filter((c): c is number => c !== null && c > 0).concat([99])),
-      }
-    : null
-  if (resultado && resultado.casaInicial === 99) resultado.casaInicial = 0
-  memoria.set(chave, resultado)
-  return resultado
+  // O melhor de cada região do braço (posições a pelo menos 3 casas de distância).
+  encontrados.sort((a, b) => a.custo - b.custo)
+  const escolhidos: Desenho[] = []
+  for (const candidato of encontrados) {
+    const inicio = casaInicialDe(candidato.casas)
+    if (escolhidos.some((e) => Math.abs(e.casaInicial - inicio) < 3)) continue
+    escolhidos.push({ casas: candidato.casas, casaInicial: inicio })
+    if (escolhidos.length >= 4) break
+  }
+  memoria.set(chave, escolhidos)
+  return escolhidos.slice(0, quantos)
+}
+
+/** O desenho mais fácil do acorde (ou null se não houver). */
+export function desenharAcorde(notas: string[], instrumento: Instrumento, essenciais?: string[]): Desenho | null {
+  return desenhosDoAcorde(notas, instrumento, essenciais, 1)[0] ?? null
+}
+
+/** Alturas MIDI que soam num desenho (para tocar exatamente aquela posição). */
+export function alturasDoDesenho(desenho: Desenho, instrumento: Instrumento): number[] {
+  const cordas = AFINACOES[instrumento].cordas
+  return desenho.casas.flatMap((c, i) => (c === null ? [] : [cordas[i] + c]))
 }
 
 /** Escreve o desenho no formato de cifra de violão/cavaco: "x32010". */

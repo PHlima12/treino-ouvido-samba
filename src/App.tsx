@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import CampoHarmonicoView from './CampoHarmonicoView'
 import CantoView from './CantoView'
+import DicionarioView from './DicionarioView'
 import ProgressoesView from './ProgressoesView'
 import TreinoView from './TreinoView'
 import { motorDeSom } from './som/motorDeSom'
@@ -20,10 +21,10 @@ const etapas = [
   { numero: 10, nome: 'Minhas músicas', feita: false },
   { numero: 11, nome: 'Harmonia mais rica', feita: false },
   { numero: 12, nome: 'Melodias mais difíceis', feita: false },
-  { numero: 13, nome: 'Dicionário de acordes', feita: false },
+  { numero: 13, nome: 'Dicionário de acordes', feita: true },
 ]
 
-type Aba = 'treino' | 'progressoes' | 'cantar' | 'campo'
+type Aba = 'treino' | 'progressoes' | 'cantar' | 'campo' | 'acordes'
 
 export default function App() {
   const [aba, setAba] = useState<Aba>('treino')
@@ -45,6 +46,7 @@ export default function App() {
             ['progressoes', 'Progressões'],
             ['cantar', 'Cantar'],
             ['campo', 'Campo'],
+            ['acordes', 'Acordes'],
           ] as const
         ).map(([id, rotulo]) => (
           <button
@@ -68,6 +70,7 @@ export default function App() {
       {aba === 'progressoes' && <ProgressoesView />}
       {aba === 'cantar' && <CantoView />}
       {aba === 'campo' && <CampoHarmonicoView />}
+      {aba === 'acordes' && <DicionarioView />}
 
       <details className="cartao">
         <summary>Etapas do projeto</summary>

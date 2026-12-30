@@ -164,6 +164,20 @@ class MotorDeSom {
     return t0 + duracao
   }
 
+  /** Toca exatamente estas alturas (ex.: a posição desenhada de um acorde), da grave para a aguda. */
+  tocarAlturas(alturas: number[], duracao = 1.8) {
+    const ctx = this.ctx
+    if (!ctx) throw new Error('Chame iniciar() antes de tocar.')
+    const t0 = ctx.currentTime + 0.05
+    const config = INSTRUMENTOS[this.instrumento]
+    const amostras = this.amostras.get(this.instrumento)
+    ;[...alturas].sort((a, b) => a - b).forEach((altura, i) => {
+      const quando = t0 + i * config.dedilhado
+      if (amostras) amostras.start({ note: altura, time: quando, duration: duracao, velocity: i === 0 ? 85 : 72 })
+      else this.cordaSintetizada(altura, quando, duracao)
+    })
+  }
+
   /** Toca vários acordes em sequência e devolve quando a sequência termina. */
   tocarSequencia(acordes: string[][], duracaoDeCada = 1.1, inicio?: number): number {
     const ctx = this.ctx

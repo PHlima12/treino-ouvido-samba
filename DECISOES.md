@@ -106,6 +106,15 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Encaixe sílabas × notas** por programação dinâmica: uma sílaba por nota, mas aceitando melisma (sílaba esticada em várias notas) e elisão ("que_eu" numa nota só, mais barata quando uma palavra termina e a outra começa com vogal); pausas na voz ajudam a achar o começo de cada linha da letra.
 - **Cifra:** "Tom: X" no topo e cada acorde em cima da sílaba onde ele **muda** (não repete o mesmo acorde); acordes colados não se sobrepõem. Tocando num acorde dá para movê-lo uma sílaba para cada lado. Botão para copiar a cifra em texto.
 
+### Dicionário de acordes (Etapa 13) e desenhos na aba Campo (Etapa 5)
+
+- **Aba Acordes:** escolhe-se a nota (12, com a grafia mais comum nas cifras: C, C#, D, Eb, E, F, F#, G, G#, A, Bb, B) e aparecem 18 tipos de acorde, do mais fácil ao mais difícil: fáceis (maior, menor, 7), médios (m7, 7M, 6, m6, sus4) e difíceis (°, m7(b5), 7(9), m7(9), 7M(9), 7(13), 7(b9), (#5), 7(#5), 6(9)).
+- **Cada acorde:** nome por extenso, notas, desenho no violão ou no cavaquinho, outras posições em regiões diferentes do braço (◀ ▶), som da posição exata desenhada e o **braço inteiro com todas as notas do acorde** marcadas pela função (1, 3, 5, 7…), com a posição escolhida destacada.
+- **Notas essenciais por tipo:** cada tipo diz quais notas não podem faltar; a quinta (e, no cavaquinho, às vezes a fundamental) pode sair nos acordes de 5 notas, como se faz na prática. No violão, a 1ª corda pode ficar sem tocar (como em x6466x) se pelo menos 4 cordas soarem; acima da 4ª casa, corda solta só vale como baixo.
+- **Testado:** os 216 acordes (12 × 18) têm desenho tocável nos dois instrumentos, com as notas essenciais e sem notas erradas; formas conhecidas conferidas (C7M = x32000, Am7 = x02010, Bm7 = x20202, A7M = x02120…).
+- **Aba Campo:** ganhou "Como tocar", com o desenho de cada acorde do campo harmônico no instrumento escolhido.
+- **Abas:** com 5 abas, elas quebram em duas linhas no celular, para nenhuma ficar escondida.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
@@ -115,7 +124,7 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - [x] **Etapa 2 — Som.** Tocar acorde com timbre de violão e a cadência de referência I–IV–V–I.
 - [x] **Etapa 3 — Primeiro treino.** Tom aleatório → cadência → acorde → você escolhe o grau. Nível 1: só I, IV, V.
 - [x] **Etapa 4 — Progressões do samba.** I–VIm–IIm–V7, V7 do IV, II7–V7, ida ao relativo menor.
-- [ ] **Etapa 5 — Desenho dos acordes.** Violão e cavaquinho (afinação Ré-Sol-Si-Ré).
+- [x] **Etapa 5 — Desenho dos acordes.** *(Feita junto com a Etapa 13: desenhos na aba Campo e no Dicionário.)* Violão e cavaquinho (afinação Ré-Sol-Si-Ré).
 - [x] **Etapa 6 — Progresso e offline.** Acertos por grau salvos; app instalável e funcionando no modo avião.
 - [x] **Etapa 7 — Cante e descubra: notas e tom.** Você canta, o app acha as notas da melodia, sugere 2–3 tons prováveis, você escolhe o tom e vê as notas transpostas.
 - [x] **Etapa 8 — Cante e descubra: acordes.** Sugestão de um acorde por compasso (rascunho para conferir de ouvido), mostrado no cavaquinho e no violão.
@@ -123,4 +132,4 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - [ ] **Etapa 10 — Minhas músicas.** *(Feito: cifra com a letra colada. Falta: salvar músicas e a gravação da voz; letra automática.)* Salvar a música cantada com nome, tom, notas e acordes de cada trecho (incluindo as trocas); guardar a gravação da voz para tocar de volta com os acordes aparecendo na hora certa; digitar a letra de cada trecho e montar a cifra (letra com acordes) para copiar e compartilhar. Tudo no celular.
 - [ ] **Etapa 11 — Harmonia mais rica.** Versão "samba" dos acordes sugeridos: 7M, 6, m7, 9, 13, diminuto de passagem, SubV7, empréstimos (IVm6, ♭VII7) e baixo invertido, com desenho no cavaco e no violão (nos acordes de 5 notas, sai a nota que menos faz falta).
 - [ ] **Etapa 12 — Melodias mais difíceis.** Notas fora do tom, passagens rápidas e ornamentos: detecção mais fina para notas curtas e aviso das notas em que o app tem menos certeza.
-- [ ] **Etapa 13 — Dicionário de acordes.** Nova aba com os acordes de cada nota, dos mais fáceis aos mais difíceis (maior, menor, 7, m7, 7M, 6, diminuto, meio-diminuto, 9…), desenhados no violão e no cavaquinho, com as notas de cada acorde no braço. Inclui os desenhos dos acordes na aba Campo (a antiga Etapa 5).
+- [x] **Etapa 13 — Dicionário de acordes.** Nova aba com os acordes de cada nota, dos mais fáceis aos mais difíceis (maior, menor, 7, m7, 7M, 6, diminuto, meio-diminuto, 9…), desenhados no violão e no cavaquinho, com as notas de cada acorde no braço. Inclui os desenhos dos acordes na aba Campo (a antiga Etapa 5).
