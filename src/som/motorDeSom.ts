@@ -176,11 +176,18 @@ class MotorDeSom {
     return t
   }
 
-  /** Toca uma melodia (notas soltas, sem formar acorde). Devolve quando termina. */
-  tocarMelodia(notas: { midi: number; inicio: number; duracao: number }[]): number {
+  /**
+   * Toca uma melodia (notas soltas, sem formar acorde) e, se vierem, acordes
+   * junto, cada um no seu momento. Os tempos são em segundos a partir do começo.
+   */
+  tocarMelodia(
+    notas: { midi: number; inicio: number; duracao: number }[],
+    acordes: { notas: string[]; inicio: number; duracao: number }[] = [],
+  ): number {
     const ctx = this.ctx
     if (!ctx) throw new Error('Chame iniciar() antes de tocar.')
     const t0 = ctx.currentTime + 0.1
+    for (const acorde of acordes) this.tocarAcorde(acorde.notas, t0 + Math.max(0, acorde.inicio), acorde.duracao)
     const amostras = this.amostras.get(this.instrumento)
     let fim = t0
     for (const nota of notas) {

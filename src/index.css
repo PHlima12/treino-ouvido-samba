@@ -359,3 +359,91 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
 
 .controles label { min-width: 0; }
 .controles select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+
+.subtitulo-secao { margin: 1.5rem 0 0.25rem; font-size: 1.1rem; }
+
+.ajustes-harmonia { margin: 0.5rem 0 0.75rem; }
+
+.andamento {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.95rem;
+}
+
+.andamento span { color: #4a4a44; margin-right: auto; }
+
+.botao-redondo {
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid #d8d1c2;
+  border-radius: 999px;
+  background: #fbf9f4;
+  color: #1f3a2e;
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sequencia-de-acordes {
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.6rem;
+  background: #f1ece1;
+  font-weight: 700;
+  line-height: 1.7;
+  word-spacing: 0.15rem;
+}
+
+.trechos {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.trecho {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border: 1px solid #eee8dc;
+  border-radius: 0.8rem;
+  background: #fbf9f4;
+}
+
+.acorde-do-trecho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+.cifra-grande { font-size: 1.4rem; font-weight: 800; color: #1f3a2e; }
+.grau-pequeno { font-size: 0.8rem; color: #6b6b63; }
+.diagrama { margin-top: 0.25rem; max-width: 100%; height: auto; }
+.desenho-texto { font-family: ui-monospace, monospace; font-size: 0.8rem; color: #4a4a44; }
+
+.notas-do-trecho { margin: 0; font-size: 0.75rem; color: #6b6b63; text-align: center; }
+
+.trocar { display: flex; gap: 0.35rem; justify-content: center; }
+
+.botao-troca {
+  padding: 0.25rem 0.6rem;
+  border: 1px dashed #b9b1a0;
+  border-radius: 999px;
+  background: #fff;
+  color: #4a4a44;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}

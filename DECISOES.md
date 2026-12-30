@@ -73,6 +73,15 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **iPhone:** enquanto grava, o áudio passa para o modo "tocar e gravar" (o modo de reprodução usado no silencioso bloqueia o microfone) e volta ao terminar.
 - **Testado** com uma gravação sintética do "Parabéns pra você" (com vibrato e cantada 20 cents acima) entrando como microfone: as 12 notas e o tom (Dó maior) saíram certos. Ainda falta testar com voz de verdade.
 
+### Cante e descubra: acordes (Etapa 8)
+
+- **Trechos:** andamento estimado pelo começo das notas (ajustável com − / +), compasso 2/4 por padrão (3/4 e 4/4 disponíveis) e um acorde por compasso (ou meio, ou dois). Se a melodia começa antes do tempo forte (anacruse), testa cada começo possível e fica com o que encaixa melhor.
+- **Escolha dos acordes:** em cada trecho, cada acorde possível do tom ganha pontos pelas notas da melodia que fazem parte dele (as longas e as do começo do trecho valem mais; notas de fora tiram um pouco). A sequência inteira é escolhida de uma vez (algoritmo de Viterbi), com bônus para caminhos comuns do samba (V7→I, IIm→V7, VI7→IIm, III7→VIm…) e para começar e terminar no I.
+- **Acordes possíveis:** no maior, I, IIm, IIIm, IV, V7, VIm + dominantes secundárias (I7, II7, III7, VI7) e IVm, que só ganham quando a melodia canta a nota delas. No menor, Im, IIm7(b5), ♭III, IVm, V7, ♭VI, ♭VII7 e I7.
+- **É um rascunho:** cada trecho mostra 2 alternativas para trocar com um toque, e o botão "melodia + acordes" toca tudo junto para conferir de ouvido.
+- **Desenhos dos acordes (violão e cavaquinho):** calculados, não decorados. O app procura no braço a forma mais fácil: mais perto da cabeça, menos dedos (pestana conta como um, mas não pode passar por cima de corda solta), abertura de até 3 casas, cordas soltas só ajudando até a 3ª casa. No violão o baixo é sempre a fundamental e só as cordas graves podem ficar sem tocar; no cavaquinho as 4 cordas tocam. Os testes conferem as formas de sempre (C = x32010, Bm = x24432, cavaco C = 2012, F = 3213…).
+- **Testado** com melodias simuladas no microfone: a volta saiu C | Am | Dm | G7 | C com os desenhos certos no cavaco, e o Parabéns em 3/4 saiu G7 | C | G7 | G7 | C.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
@@ -85,7 +94,7 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - [ ] **Etapa 5 — Desenho dos acordes.** Violão e cavaquinho (afinação Ré-Sol-Si-Ré).
 - [ ] **Etapa 6 — Progresso e offline.** Acertos por grau salvos; app instalável e funcionando no modo avião.
 - [x] **Etapa 7 — Cante e descubra: notas e tom.** Você canta, o app acha as notas da melodia, sugere 2–3 tons prováveis, você escolhe o tom e vê as notas transpostas.
-- [ ] **Etapa 8 — Cante e descubra: acordes.** Sugestão de um acorde por compasso (rascunho para conferir de ouvido), mostrado no cavaquinho e no violão.
+- [x] **Etapa 8 — Cante e descubra: acordes.** Sugestão de um acorde por compasso (rascunho para conferir de ouvido), mostrado no cavaquinho e no violão.
 
 ## Riscos e pontos de atenção
 

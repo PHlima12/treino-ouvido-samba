@@ -15,7 +15,7 @@ const etapas = [
   { numero: 5, nome: 'Desenho dos acordes', feita: false },
   { numero: 6, nome: 'Progresso e uso offline', feita: false },
   { numero: 7, nome: 'Cante e descubra: notas e tom', feita: true },
-  { numero: 8, nome: 'Cante e descubra: acordes', feita: false },
+  { numero: 8, nome: 'Cante e descubra: acordes', feita: true },
 ]
 
 type Aba = 'treino' | 'progressoes' | 'cantar' | 'campo'
