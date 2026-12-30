@@ -4,8 +4,8 @@ import { voicing, voicingCavaquinho } from './voicing'
 /**
  * Toca acordes no navegador, com som de violão ou de cavaquinho.
  *
- * - Usa amostras gravadas do banco FluidR3 (licença MIT), baixadas na
- *   primeira vez que o instrumento toca.
+ * - Usa amostras gravadas do banco FluidR3 (licença MIT), que vão junto com o
+ *   app (pasta public/sons) e são carregadas na primeira vez que o instrumento toca.
  * - Violão: violão de náilon, com baixo e as outras notas por cima.
  * - Cavaquinho: o banco não tem cavaquinho gravado. Aproximamos com violão
  *   de corda de aço (o cavaco também é de aço), tocado só na região do
@@ -125,11 +125,9 @@ class MotorDeSom {
 
   private async baixarAmostras(instrumento: Instrumento): Promise<void> {
     try {
-      const amostras = Soundfont(this.ctx!, {
-        instrument: INSTRUMENTOS[instrumento].amostra,
-        kit: 'FluidR3_GM',
-        destination: this.saida!,
-      })
+      // Os sons vão junto com o app (pasta sons/), sem depender de outro site.
+      const instrumentUrl = new URL(`sons/${INSTRUMENTOS[instrumento].amostra}-mp3.js`, document.baseURI).href
+      const amostras = Soundfont(this.ctx!, { instrumentUrl, destination: this.saida! })
       await Promise.race([
         amostras.load,
         new Promise((_, rejeitar) =>

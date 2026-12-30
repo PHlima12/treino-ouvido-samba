@@ -3,6 +3,7 @@ import type { NotaCantada } from '../canto/notasDoCanto'
 import { montarCifra, type LinhaDaCifra, type TrechoComAcorde } from './cifra'
 import type { AjustesDaCifra } from '../musicas/musicas'
 import { escreverLetra } from '../letra/letraAutomatica'
+import BotaoComConfirmacao from '../comum/BotaoComConfirmacao'
 
 function LinhaDeAcordes({
   linha,
@@ -61,7 +62,6 @@ export default function CifraComLetra({
 
   async function escreverParaMim() {
     if (!gravacao) return
-    if (letra.trim() && !window.confirm('Trocar a letra que está na caixa pela que o app escrever?')) return
     setAutomatica({ tipo: 'baixando', progresso: 0 })
     try {
       const texto = await escreverLetra(gravacao, (s) => setAutomatica(s))
@@ -83,6 +83,7 @@ export default function CifraComLetra({
 
   const [selecionado, setSelecionado] = useState<number | null>(null)
   const [copiado, setCopiado] = useState(false)
+  const [falhaAoCopiar, setFalhaAoCopiar] = useState(false)
 
   // Se os acordes mudarem (outro tom, andamento, troca), os ajustes à mão deixam de valer.
   const chaveDosAcordes = trechos.map((t) => `${t.cifra}@${t.inicio.toFixed(2)}`).join('|')
@@ -109,7 +110,8 @@ export default function CifraComLetra({
       setCopiado(true)
       setTimeout(() => setCopiado(false), 2000)
     } catch {
-      window.prompt('Copie a cifra:', cifra.texto)
+      setCopiado(false)
+      setFalhaAoCopiar(true)
     }
   }
 
@@ -123,10 +125,11 @@ export default function CifraComLetra({
       </label>
       {gravacao && (
         <div className="letra-automatica">
-          <button
-            type="button"
+          <BotaoComConfirmacao
             className="botao-secundario largura-total"
-            onClick={escreverParaMim}
+            precisaConfirmar={letra.trim().length > 0}
+            confirmar="Toque de novo para trocar a letra da caixa"
+            aoConfirmar={escreverParaMim}
             disabled={automatica.tipo === 'baixando' || automatica.tipo === 'escrevendo'}
           >
             {automatica.tipo === 'baixando'
@@ -134,7 +137,7 @@ export default function CifraComLetra({
               : automatica.tipo === 'escrevendo'
                 ? 'Escrevendo a letra… (pode levar um minuto)'
                 : '✨ Escrever a letra para mim (rascunho)'}
-          </button>
+          </BotaoComConfirmacao>
           <p className="explicacao pequena">
             O app tenta reconhecer a letra cantada, aqui no celular. Na primeira vez baixa o reconhecedor (uns 80 MB,
             melhor no Wi-Fi). Canto confunde o reconhecedor: confira e corrija a letra.
@@ -198,6 +201,12 @@ export default function CifraComLetra({
           <button type="button" className="botao-secundario largura-total" onClick={copiar}>
             {copiado ? '✅ Cifra copiada' : '📋 Copiar cifra'}
           </button>
+          {falhaAoCopiar && (
+            <>
+              <p className="explicacao pequena">Não deu para copiar sozinho. Selecione o texto abaixo e copie:</p>
+              <textarea className="caixa-letra" readOnly rows={6} value={cifra.texto} onFocus={(e) => e.target.select()} />
+            </>
+          )}
         </>
       )}
     </div>

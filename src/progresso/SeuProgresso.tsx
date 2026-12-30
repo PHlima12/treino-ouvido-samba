@@ -3,6 +3,7 @@ import { acordesDoTreino } from '../treino/treino'
 import { PROGRESSOES } from '../teoria/progressoes'
 import { aproveitamento, maisDificil, type Contagem } from './progresso'
 import { progresso as acoes, useProgresso } from './useProgresso'
+import BotaoComConfirmacao from '../comum/BotaoComConfirmacao'
 
 interface Linha {
   chave: string
@@ -75,15 +76,9 @@ export default function SeuProgresso({ tipo }: { tipo: 'graus' | 'progressoes' }
                 <Barras linhas={g.linhas} dificil={g.dificil} />
               </div>
             ))}
-          <button
-            type="button"
-            className="botao-zerar"
-            onClick={() => {
-              if (window.confirm('Apagar todo o progresso guardado neste celular?')) acoes.zerar()
-            }}
-          >
+          <BotaoComConfirmacao className="botao-zerar" confirmar="Toque de novo para apagar tudo" aoConfirmar={acoes.zerar}>
             Zerar progresso
-          </button>
+          </BotaoComConfirmacao>
         </>
       )}
     </details>

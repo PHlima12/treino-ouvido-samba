@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { paraExibir } from '../teoria/campoHarmonico'
 import { apagarMusica, listarMusicas, type MusicaSalva } from './musicas'
+import BotaoComConfirmacao from '../comum/BotaoComConfirmacao'
 
 function dataCurta(ms: number) {
   const d = new Date(ms)
@@ -19,7 +20,6 @@ export default function MinhasMusicas({ aoAbrir }: { aoAbrir: (musica: MusicaSal
   }, [])
 
   async function apagar(musica: MusicaSalva) {
-    if (!window.confirm(`Apagar "${musica.nome}"? Isso não tem volta.`)) return
     await apagarMusica(musica.id)
     setMusicas((lista) => lista?.filter((m) => m.id !== musica.id) ?? null)
   }
@@ -43,9 +43,14 @@ export default function MinhasMusicas({ aoAbrir }: { aoAbrir: (musica: MusicaSal
                   {m.letra.trim() ? ' · 📝 com letra' : ''}
                 </span>
               </button>
-              <button type="button" className="apagar-musica" aria-label={`Apagar ${m.nome}`} onClick={() => apagar(m)}>
+              <BotaoComConfirmacao
+                className="apagar-musica"
+                rotuloAcessivel={`Apagar ${m.nome}`}
+                confirmar="Apagar?"
+                aoConfirmar={() => apagar(m)}
+              >
                 🗑️
-              </button>
+              </BotaoComConfirmacao>
             </li>
           )
         })}

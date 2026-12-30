@@ -634,3 +634,9 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
 .letra-automatica { margin-bottom: 0.6rem; }
 .letra-automatica .botao-secundario { margin-top: 0; }
 .letra-automatica .explicacao { margin: 0.35rem 0 0; }
+
+.confirmando { background: #a23b2a !important; border-color: #a23b2a !important; color: #fff !important; }
+
+.escolher-arquivo { display: block; text-align: center; position: relative; }
+.escolher-arquivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.escolher-arquivo.ocupado { opacity: 0.7; }

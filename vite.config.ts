@@ -44,8 +44,8 @@ export default defineConfig({
             options: { cacheName: 'reconhecedor-de-letra', expiration: { maxEntries: 10 } },
           },
           {
-            // Amostras de som (banco FluidR3): uma vez baixadas, não mudam.
-            urlPattern: ({ url }) => url.hostname === 'gleitz.github.io',
+            // Amostras de som (banco FluidR3, na pasta sons/): uma vez baixadas, não mudam.
+            urlPattern: ({ url }) => url.pathname.includes('/sons/') || url.hostname === 'gleitz.github.io',
             handler: 'CacheFirst',
             options: {
               cacheName: 'sons-dos-instrumentos',

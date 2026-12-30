@@ -152,6 +152,13 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Testado** no navegador com voz sintética: baixou, escreveu a letra e montou a cifra em ~10 s, sem erros. A qualidade real só dá para avaliar com voz humana.
 - O build também gera uma variante alternativa do motor (~29 MB) que o app nunca baixa; ocupa espaço só no servidor.
 
+### Pronto para qualquer hospedagem (inclusive página de artefato do Claude)
+
+- **Sons dentro do app:** os arquivos de violão de náilon e de aço (FluidR3, licença MIT, créditos em `public/sons/CREDITOS.txt`) vão junto com o app, em vez de virem do gleitz.github.io. Também funcionam offline.
+- **Confirmações na própria tela** (primeiro toque pede, segundo executa) no lugar das janelas do navegador, que algumas telas bloqueiam. Copiar a cifra, se falhar, mostra o texto para copiar à mão.
+- **"Usar uma gravação do celular":** analisa um arquivo de áudio (app Gravador, WhatsApp...) do mesmo jeito que o microfone, para quando o microfone não estiver disponível.
+- **Página de artefato do Claude:** funciona no Safari (claude.ai no navegador) com a capacidade de microfone; dentro do app do Claude o microfone não funciona (use o arquivo). Lá não funcionam a letra automática (bloqueia o download do modelo) nem o modo offline.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas

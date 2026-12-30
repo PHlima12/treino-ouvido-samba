@@ -157,3 +157,39 @@ export class Gravador {
     return { quadros: this.quadros, audio }
   }
 }
+
+/**
+ * Analisa uma gravação já pronta (um arquivo de áudio do celular, por exemplo do
+ * app Gravador) do mesmo jeito que a gravação pelo microfone: uma medição a cada
+ * 20 ms. Útil onde o microfone não está disponível.
+ */
+export async function analisarArquivo(arquivo: Blob): Promise<ResultadoDaGravacao> {
+  const contexto = new AudioContext()
+  let audio: AudioBuffer
+  try {
+    audio = await contexto.decodeAudioData(await arquivo.arrayBuffer())
+  } catch {
+    throw new Error('Não consegui abrir esse arquivo de áudio. Tente um arquivo MP3, M4A ou WAV.')
+  } finally {
+    void contexto.close()
+  }
+
+  // Junta os canais num só (mono).
+  const amostras = new Float32Array(audio.length)
+  for (let c = 0; c < audio.numberOfChannels; c++) {
+    const canal = audio.getChannelData(c)
+    for (let i = 0; i < canal.length; i++) amostras[i] += canal[i] / audio.numberOfChannels
+  }
+
+  const detectar = criarDetector(TAMANHO_DA_JANELA)
+  const passo = Math.round((audio.sampleRate * INTERVALO_MS) / 1000)
+  const janela = new Float32Array(TAMANHO_DA_JANELA)
+  const quadros: Quadro[] = []
+  for (let inicio = 0; inicio + TAMANHO_DA_JANELA <= amostras.length; inicio += passo) {
+    janela.set(amostras.subarray(inicio, inicio + TAMANHO_DA_JANELA))
+    quadros.push({ tempo: inicio / audio.sampleRate, midi: detectar(janela, audio.sampleRate) })
+    // De tempos em tempos, devolve a vez para a tela não travar em arquivos longos.
+    if (quadros.length % 500 === 0) await new Promise((r) => setTimeout(r, 0))
+  }
+  return { quadros, audio: arquivo }
+}

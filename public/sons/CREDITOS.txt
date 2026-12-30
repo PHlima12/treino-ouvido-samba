@@ -1,0 +1,3 @@
+Amostras de som: banco FluidR3_GM (Frank Wen), licença MIT,
+convertido para MIDI.js por Benjamin Gleitzman (github.com/gleitz/midi-js-soundfonts).
+Arquivos: acoustic_guitar_nylon (violão) e acoustic_guitar_steel (usado para o cavaquinho).

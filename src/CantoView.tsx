@@ -3,9 +3,10 @@ import { Note } from 'tonal'
 import { nomeEmPortugues, paraExibir, TONICAS_MAIORES, TONICAS_MENORES } from './teoria/campoHarmonico'
 import { motorDeSom } from './som/motorDeSom'
 import AvisoDeSom from './som/AvisoDeSom'
-import { ErroDeMicrofone, Gravador } from './canto/gravador'
+import { analisarArquivo, ErroDeMicrofone, Gravador } from './canto/gravador'
 import type { AjudaDoMicrofone } from './canto/ajudaDoMicrofone'
 import { CERTEZA_MINIMA, segmentarNotas, type NotaCantada } from './canto/notasDoCanto'
+import type { Quadro } from './canto/altura'
 import { estimarTons, type TomProvavel } from './canto/tom'
 import { notaNoTom } from './canto/transpor'
 import { estimarAndamento, ANDAMENTO_MAXIMO, ANDAMENTO_MINIMO } from './canto/andamento'
@@ -122,6 +123,30 @@ export default function CantoView() {
     const atual = gravador.current
     gravador.current = null
     const { quadros, audio } = atual ? await atual.parar() : { quadros: [], audio: null }
+    terminarAnalise(quadros, audio)
+  }
+
+  const [analisandoArquivo, setAnalisandoArquivo] = useState(false)
+
+  async function usarArquivo(arquivo: File | undefined) {
+    if (!arquivo) return
+    setErro(null)
+    motorDeSom.pararTudo()
+    setAnalisandoArquivo(true)
+    try {
+      const { quadros, audio } = await analisarArquivo(arquivo)
+      terminarAnalise(quadros, audio)
+    } catch (e) {
+      setErro({
+        titulo: e instanceof Error ? e.message : 'Não consegui abrir esse arquivo de áudio.',
+        passos: ['No iPhone, grave no app Gravador, toque em ··· → Salvar em Arquivos, e escolha esse arquivo aqui.'],
+      })
+    } finally {
+      setAnalisandoArquivo(false)
+    }
+  }
+
+  function terminarAnalise(quadros: Quadro[], audio: Blob | null) {
     const encontradas = segmentarNotas(quadros)
     const provaveis = estimarTons(encontradas)
     setNotas(encontradas)
@@ -306,9 +331,24 @@ export default function CantoView() {
             <li>Vá até o fim da frase: a nota final ajuda a achar o tom.</li>
             <li>A sua voz fica só no seu celular. Você escolhe se quer guardar a gravação.</li>
           </ul>
-          <button type="button" className="botao-principal" onClick={gravar}>
+          <button type="button" className="botao-principal" onClick={gravar} disabled={analisandoArquivo}>
             🎤 Gravar
           </button>
+          <label className={`botao-secundario largura-total escolher-arquivo ${analisandoArquivo ? 'ocupado' : ''}`}>
+            {analisandoArquivo ? 'Analisando a gravação…' : '📁 Usar uma gravação do celular'}
+            <input
+              type="file"
+              accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.webm"
+              disabled={analisandoArquivo}
+              onChange={(e) => {
+                void usarArquivo(e.target.files?.[0])
+                e.target.value = ''
+              }}
+            />
+          </label>
+          <p className="explicacao pequena">
+            Sem microfone aqui? Grave no app Gravador do celular (ou use um áudio do WhatsApp) e escolha o arquivo.
+          </p>
           <MinhasMusicas aoAbrir={abrirMusica} />
         </>
       )}
