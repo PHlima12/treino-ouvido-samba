@@ -41,6 +41,15 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Cadência de referência:** I – IV – V7 – I. No tom menor o V7 vem do menor harmônico (Am – Dm – E7 – Am).
 - **Celular:** o áudio só é liberado depois de um toque na tela; no iPhone pedimos ao Safari para tratar o som como mídia, para tocar mesmo no modo silencioso (iOS 16.4 ou mais novo).
 
+### Treino (Etapa 3)
+
+- **Rodada:** o app toca a cadência do tom, uma pausa e o acorde-alvo; você escolhe o grau. Ao errar, dá para ouvir lado a lado a sua resposta e a certa.
+- **Níveis:** 1 = I, IV, V7 · 2 = + IIm e VIm (a "volta" I–VIm–IIm–V7) · 3 = todos. No tom menor: 1 = Im, IVm, V7 · 2 = + ♭VI e ♭VII · 3 = todos.
+- **O V sempre toca como V7**, porque é assim que aparece no samba. No tom menor a base é a escala natural e o V7 vem do menor harmônico.
+- **Tom sorteado a cada rodada** (padrão) ou fixo. Com tom fixo, a cadência só toca na primeira rodada; os botões "Acorde" e "Tom + acorde" repetem quando quiser.
+- O mesmo grau não sai duas vezes seguidas no mesmo tom, para não dar para "adivinhar".
+- Mudar um ajuste recomeça o treino e zera o placar.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
@@ -48,7 +57,7 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - [x] **Etapa 0 — Esqueleto no ar.** Projeto criado e publicado no GitHub Pages.
 - [x] **Etapa 1 — Motor do campo harmônico.** Tom → 7 acordes com graus, maior e menor, 12 tons, com testes de grafia.
 - [x] **Etapa 2 — Som.** Tocar acorde com timbre de violão e a cadência de referência I–IV–V–I.
-- [ ] **Etapa 3 — Primeiro treino.** Tom aleatório → cadência → acorde → você escolhe o grau. Nível 1: só I, IV, V.
+- [x] **Etapa 3 — Primeiro treino.** Tom aleatório → cadência → acorde → você escolhe o grau. Nível 1: só I, IV, V.
 - [ ] **Etapa 4 — Progressões do samba.** I–VIm–IIm–V7, V7 do IV, II7–V7, ida ao relativo menor.
 - [ ] **Etapa 5 — Desenho dos acordes.** Violão e cavaquinho (afinação Ré-Sol-Si-Ré).
 - [ ] **Etapa 6 — Progresso e offline.** Acertos por grau salvos; app instalável e funcionando no modo avião.

@@ -162,3 +162,104 @@ select {
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
+
+.abas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 1rem;
+  border-radius: 0.8rem;
+  background: #e9e2d3;
+}
+
+.abas button {
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: #4a4a44;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.abas button.ativa { background: #fff; color: #1f3a2e; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+
+details.cartao summary { cursor: pointer; font-weight: 600; }
+details.cartao[open] summary { margin-bottom: 0.75rem; }
+
+.explicacao { margin: 0 0 0.75rem; color: #4a4a44; }
+
+.topo-rodada {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.placar { font-weight: 600; white-space: nowrap; }
+
+.repetir, .comparar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.comparar { grid-template-columns: 1fr; margin: 0.5rem 0; }
+
+.botao-secundario {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #d8d1c2;
+  border-radius: 0.7rem;
+  background: #fbf9f4;
+  color: #1f3a2e;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao-secundario:active { background: #eee8dc; }
+
+.pergunta { margin: 1.1rem 0 0.5rem; font-weight: 600; }
+
+.respostas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr));
+  gap: 0.5rem;
+}
+
+.botao-grau {
+  padding: 0.95rem 0.5rem;
+  border: 2px solid #1f3a2e;
+  border-radius: 0.8rem;
+  background: #fff;
+  color: #1f3a2e;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botao-grau:active:not(:disabled) { background: #1f3a2e; color: #fff; }
+.botao-grau:disabled { cursor: default; }
+.botao-grau.certa { background: #2e7d4f; border-color: #2e7d4f; color: #fff; }
+.botao-grau.errada { background: #a23b2a; border-color: #a23b2a; color: #fff; }
+.botao-grau.apagada { opacity: 0.4; }
+
+.resultado {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.8rem;
+}
+
+.resultado p { margin: 0 0 0.4rem; }
+.resultado.acerto { background: #e6f2ea; }
+.resultado.erro { background: #f7e6e2; }
+.resultado-titulo { font-size: 1.15rem; font-weight: 700; }
+.resultado .botao-principal { margin-top: 0.6rem; }
+
+.ajustes .controles + .alternar, .ajustes .alternar + .controles { margin-top: 0.75rem; }

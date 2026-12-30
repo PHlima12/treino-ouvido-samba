@@ -32,6 +32,7 @@ class MotorDeSom {
   private saida: GainNode | null = null
   private carregamento: Promise<void> | null = null
   private ouvintes = new Set<Ouvinte>()
+  private osciladoresAtivos = new Set<OscillatorNode>()
   estado: EstadoDoSom = 'desligado'
 
   aoMudarEstado(ouvinte: Ouvinte): () => void {
@@ -117,6 +118,19 @@ class MotorDeSom {
     return t
   }
 
+  /** Para tudo o que está tocando ou agendado (ex.: ao pular para a próxima rodada). */
+  pararTudo() {
+    this.violao?.stop()
+    for (const osc of this.osciladoresAtivos) {
+      try {
+        osc.stop()
+      } catch {
+        // já tinha parado
+      }
+    }
+    this.osciladoresAtivos.clear()
+  }
+
   /** Som de reserva: um "pluck" com brilho que vai fechando, parecido com corda de náilon. */
   private cordaSintetizada(midi: number, quando: number, duracao: number) {
     const ctx = this.ctx!
@@ -145,6 +159,11 @@ class MotorDeSom {
     osc.connect(filtro)
     harmonico.connect(volumeHarmonico).connect(filtro)
     filtro.connect(envelope).connect(this.saida!)
+
+    for (const o of [osc, harmonico]) {
+      this.osciladoresAtivos.add(o)
+      o.onended = () => this.osciladoresAtivos.delete(o)
+    }
 
     osc.start(quando)
     harmonico.start(quando)
