@@ -3,7 +3,7 @@ import { nomeEmPortugues, paraExibir, TONICAS_MAIORES } from './teoria/campoHarm
 import { cadencia } from './teoria/cadencia'
 import { acordesDaProgressao, PROGRESSOES_POR_NIVEL, type NivelDeProgressao, type Progressao } from './teoria/progressoes'
 import { motorDeSom } from './som/motorDeSom'
-import { useEstadoDoSom } from './som/useEstadoDoSom'
+import AvisoDeSom from './som/AvisoDeSom'
 import { novaRodadaDeProgressao, type ConfiguracaoDeProgressao, type RodadaDeProgressao } from './treino/rodadaDeProgressao'
 import { registrarResposta, type Placar } from './treino/treino'
 
@@ -18,7 +18,6 @@ const DESCRICAO_DO_NIVEL: Record<NivelDeProgressao, string> = {
 const graus = (p: Progressao) => p.passos.map((passo) => passo.grau).join(' – ')
 
 export default function ProgressoesView() {
-  const estadoDoSom = useEstadoDoSom()
   const [config, setConfig] = useState<ConfiguracaoDeProgressao>({ nivel: 1, tomAleatorio: true, tonicaFixa: 'C' })
   const [rodada, setRodada] = useState<RodadaDeProgressao | null>(null)
   const [resposta, setResposta] = useState<Progressao | null>(null)
@@ -161,10 +160,7 @@ export default function ProgressoesView() {
           </>
         )}
 
-        {estadoDoSom === 'carregando' && <p className="aviso-som">Carregando o som de violão…</p>}
-        {estadoDoSom === 'sintetizado' && (
-          <p className="aviso-som">Som sintetizado (o som de violão não carregou — confira a internet).</p>
-        )}
+        <AvisoDeSom />
       </section>
 
       <details className="cartao ajustes">

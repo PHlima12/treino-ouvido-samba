@@ -3,6 +3,7 @@ import CampoHarmonicoView from './CampoHarmonicoView'
 import ProgressoesView from './ProgressoesView'
 import TreinoView from './TreinoView'
 import { motorDeSom } from './som/motorDeSom'
+import SeletorDeInstrumento from './som/SeletorDeInstrumento'
 
 const etapas = [
   { numero: 0, nome: 'Esqueleto no ar', feita: true },
@@ -22,7 +23,7 @@ export default function App() {
   return (
     <main className="pagina">
       <header>
-        <p className="selo">🎸 violão · cavaquinho</p>
+        <p className="selo">🎸 violão · 🪕 cavaquinho</p>
         <h1>Treino de Ouvido · Samba</h1>
         <p className="subtitulo">
           Aprenda a tirar música de ouvido pelo campo harmônico, em qualquer tom.
@@ -51,6 +52,8 @@ export default function App() {
           </button>
         ))}
       </nav>
+
+      <SeletorDeInstrumento />
 
       {aba === 'treino' && <TreinoView />}
       {aba === 'progressoes' && <ProgressoesView />}

@@ -8,8 +8,8 @@ import {
   type Modo,
 } from './teoria/campoHarmonico'
 import { cadencia } from './teoria/cadencia'
-import { motorDeSom, type EstadoDoSom } from './som/motorDeSom'
-import { useEstadoDoSom } from './som/useEstadoDoSom'
+import { motorDeSom } from './som/motorDeSom'
+import AvisoDeSom from './som/AvisoDeSom'
 
 const MODOS: { valor: Modo; rotulo: string }[] = [
   { valor: 'maior', rotulo: 'Maior' },
@@ -17,15 +17,7 @@ const MODOS: { valor: Modo; rotulo: string }[] = [
   { valor: 'menor-harmonico', rotulo: 'Menor harmônico' },
 ]
 
-const AVISOS_DE_SOM: Record<EstadoDoSom, string> = {
-  desligado: 'Toque em um acorde ou na cadência para ouvir.',
-  carregando: 'Carregando o som de violão…',
-  violao: 'Som: violão de náilon.',
-  sintetizado: 'Som: sintetizado (o som de violão não carregou — confira a internet).',
-}
-
 export default function CampoHarmonicoView() {
-  const estadoDoSom = useEstadoDoSom()
   const [modo, setModo] = useState<Modo>('maior')
   const [tonica, setTonica] = useState('C')
   const [tetrade, setTetrade] = useState(false)
@@ -82,7 +74,7 @@ export default function CampoHarmonicoView() {
       <button type="button" className="botao-principal" onClick={ouvirCadencia}>
         ▶ Ouvir o tom ({acordesDaCadencia.map((a) => paraExibir(a.cifra)).join(' – ')})
       </button>
-      <p className="aviso-som" aria-live="polite">{AVISOS_DE_SOM[estadoDoSom]}</p>
+      <AvisoDeSom mostrarQuandoDesligado="Toque em um acorde ou no botão acima para ouvir." />
 
       <table className="campo">
         <thead>

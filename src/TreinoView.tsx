@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { nomeEmPortugues, paraExibir } from './teoria/campoHarmonico'
 import { cadencia } from './teoria/cadencia'
 import { motorDeSom } from './som/motorDeSom'
-import { useEstadoDoSom } from './som/useEstadoDoSom'
+import AvisoDeSom from './som/AvisoDeSom'
 import {
   DESCRICAO_DO_NIVEL,
   novaRodada,
@@ -23,7 +23,6 @@ function nomeDoTomPorExtenso(tonica: string, escala: EscalaDoTreino) {
 }
 
 export default function TreinoView() {
-  const estadoDoSom = useEstadoDoSom()
   const [config, setConfig] = useState<Configuracao>({
     escala: 'maior',
     nivel: 1,
@@ -160,10 +159,7 @@ export default function TreinoView() {
           </>
         )}
 
-        {estadoDoSom === 'carregando' && <p className="aviso-som">Carregando o som de violão…</p>}
-        {estadoDoSom === 'sintetizado' && (
-          <p className="aviso-som">Som sintetizado (o som de violão não carregou — confira a internet).</p>
-        )}
+        <AvisoDeSom />
       </section>
 
       <details className="cartao ajustes">

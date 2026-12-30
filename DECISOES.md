@@ -58,6 +58,12 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Níveis:** 1 = as 3 mais diferentes entre si (volta, sobe pro IV, relativo) · 2 = + II7–V7 e VI7 pro IIm · 3 = todas.
 - **Fica para depois:** progressões em tom menor.
 
+### Cavaquinho
+
+- **Escolha Violão / Cavaquinho** logo abaixo das abas, valendo para o app inteiro; o app lembra a escolha no próprio celular.
+- **O banco de sons (FluidR3/General MIDI) não tem cavaquinho gravado.** Aproximamos com **violão de corda de aço** (o cavaco também é de aço) tocado só na região do cavaco. A tela avisa que é aproximado. Se aparecerem gravações de cavaquinho com licença livre, basta trocar a amostra.
+- **Acordes no jeito do cavaco:** 4 notas juntas no agudo a partir do Ré4 (afinação Ré-Sol-Si-Ré), sem baixo, com batida mais rápida e som mais curto que o violão. Ex.: G → Ré4, Sol4, Si4, Ré5; G7 → Ré4, Fá4, Sol4, Si4.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
@@ -69,11 +75,13 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - [x] **Etapa 4 — Progressões do samba.** I–VIm–IIm–V7, V7 do IV, II7–V7, ida ao relativo menor.
 - [ ] **Etapa 5 — Desenho dos acordes.** Violão e cavaquinho (afinação Ré-Sol-Si-Ré).
 - [ ] **Etapa 6 — Progresso e offline.** Acertos por grau salvos; app instalável e funcionando no modo avião.
+- [ ] **Etapa 7 — Cante e descubra: notas e tom.** Você canta, o app acha as notas da melodia, sugere 2–3 tons prováveis, você escolhe o tom e vê as notas transpostas.
+- [ ] **Etapa 8 — Cante e descubra: acordes.** Sugestão de um acorde por compasso (rascunho para conferir de ouvido), mostrado no cavaquinho e no violão.
 
 ## Riscos e pontos de atenção
 
 1. **Som no iPhone:** o modo silencioso pode cortar o áudio da web. Testar na Etapa 2.
 2. **Licença das amostras de violão:** usar apenas sons de uso livre.
 3. **Grafia das notas:** grafia errada ensina errado. Os testes da Etapa 1 cobrem isso.
-4. **Crescer o escopo cedo demais:** microfone e análise de música só depois da Etapa 6.
+4. **Crescer o escopo cedo demais:** o "Cante e descubra" (microfone) entrou como Etapas 7 e 8, a pedido. A sugestão de acordes é um rascunho: a mesma melodia aceita vários acordes e o app não sabe onde começa cada compasso.
 5. **Acordes do cavaquinho:** posições vêm de uma tabela revisada à mão, não geradas automaticamente.
