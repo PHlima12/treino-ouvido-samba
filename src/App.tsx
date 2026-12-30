@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import CampoHarmonicoView from './CampoHarmonicoView'
+import CantoView from './CantoView'
 import ProgressoesView from './ProgressoesView'
 import TreinoView from './TreinoView'
 import { motorDeSom } from './som/motorDeSom'
@@ -13,9 +14,11 @@ const etapas = [
   { numero: 4, nome: 'Progressões do samba', feita: true },
   { numero: 5, nome: 'Desenho dos acordes', feita: false },
   { numero: 6, nome: 'Progresso e uso offline', feita: false },
+  { numero: 7, nome: 'Cante e descubra: notas e tom', feita: true },
+  { numero: 8, nome: 'Cante e descubra: acordes', feita: false },
 ]
 
-type Aba = 'treino' | 'progressoes' | 'campo'
+type Aba = 'treino' | 'progressoes' | 'cantar' | 'campo'
 
 export default function App() {
   const [aba, setAba] = useState<Aba>('treino')
@@ -35,6 +38,7 @@ export default function App() {
           [
             ['treino', 'Graus'],
             ['progressoes', 'Progressões'],
+            ['cantar', 'Cantar'],
             ['campo', 'Campo'],
           ] as const
         ).map(([id, rotulo]) => (
@@ -57,6 +61,7 @@ export default function App() {
 
       {aba === 'treino' && <TreinoView />}
       {aba === 'progressoes' && <ProgressoesView />}
+      {aba === 'cantar' && <CantoView />}
       {aba === 'campo' && <CampoHarmonicoView />}
 
       <details className="cartao">

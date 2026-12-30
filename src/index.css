@@ -165,7 +165,7 @@ select {
 
 .abas {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 0.25rem;
   padding: 0.25rem;
   margin-bottom: 1rem;
@@ -174,7 +174,8 @@ select {
 }
 
 .abas button {
-  padding: 0.6rem;
+  padding: 0.6rem 0.2rem;
+  font-size: 0.9rem;
   border: 0;
   border-radius: 0.6rem;
   background: transparent;
@@ -312,3 +313,49 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
 }
 
 .seletor-instrumento button.ativo { background: #1f3a2e; border-color: #1f3a2e; color: #f6f1e7; }
+
+.dicas { margin: 0 0 1rem; padding-left: 1.2rem; color: #4a4a44; font-size: 0.95rem; }
+.dicas li { margin-bottom: 0.3rem; }
+
+.gravando { text-align: center; }
+.ponto-gravando { margin: 0; color: #a23b2a; font-weight: 700; }
+.nota-ao-vivo { margin: 0.75rem 0 1rem; font-size: 3rem; font-weight: 800; color: #1f3a2e; min-height: 1.2em; }
+
+.explicacao.pequena { font-size: 0.85rem; color: #6b6b63; }
+
+.tons-provaveis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.75rem; }
+.tons-provaveis .botao-secundario { display: flex; flex-direction: column; align-items: center; font-size: 1.2rem; }
+.tons-provaveis .sub { font-size: 0.75rem; font-weight: 500; color: #6b6b63; }
+.botao-secundario.selecionado { background: #1f3a2e; border-color: #1f3a2e; color: #f6f1e7; }
+.botao-secundario.selecionado .sub { color: #d8d1c2; }
+
+.controles.uma-coluna { grid-template-columns: 1fr; }
+
+.melodia {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+
+.melodia li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 2.6rem;
+  padding: 0.35rem 0.4rem;
+  border-radius: 0.5rem;
+  background: #f1ece1;
+}
+
+.nome-nota { font-weight: 700; }
+.grau-nota { font-size: 0.75rem; color: #6b6b63; }
+
+.largura-total { width: 100%; margin-top: 0.75rem; }
+
+.erro { margin: 0.75rem 0 0; padding: 0.6rem 0.8rem; border-radius: 0.6rem; background: #f7e6e2; color: #7a2a1d; }
+
+.controles label { min-width: 0; }
+.controles select { width: 100%; min-width: 0; text-overflow: ellipsis; }

@@ -64,6 +64,15 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **O banco de sons (FluidR3/General MIDI) não tem cavaquinho gravado.** Aproximamos com **violão de corda de aço** (o cavaco também é de aço) tocado só na região do cavaco. A tela avisa que é aproximado. Se aparecerem gravações de cavaquinho com licença livre, basta trocar a amostra.
 - **Acordes no jeito do cavaco:** 4 notas juntas no agudo a partir do Ré4 (afinação Ré-Sol-Si-Ré), sem baixo, com batida mais rápida e som mais curto que o violão. Ex.: G → Ré4, Sol4, Si4, Ré5; G7 → Ré4, Fá4, Sol4, Si4.
 
+### Cante e descubra: notas e tom (Etapa 7)
+
+- **Detecção da nota cantada:** biblioteca `pitchy` (algoritmo McLeod), ~50 medições por segundo, só aceitando medições claras e com volume. A voz é analisada no próprio celular; o áudio não é guardado nem enviado.
+- **Medições → notas:** desconta a afinação geral de quem canta (todo mundo um pouco acima ou abaixo do lá 440), suaviza com a mediana dos vizinhos (tira pulos de oitava) e descarta trechos curtos (escorregadas entre notas). Silêncios separam notas repetidas.
+- **Tom provável:** compara o tempo em cada nota com os perfis de Krumhansl-Kessler dos 24 tons, com **peso extra para a última nota** (a melodia quase sempre termina na tônica). Mostra os 3 mais prováveis e **a pessoa escolhe**, porque tom maior e relativo menor costumam empatar.
+- **Transposição:** cada nota vira "distância da tônica"; no tom escolhido a grafia sai certa. Graus contados a partir da escala maior (no menor aparecem ♭3, ♭6, ♭7).
+- **iPhone:** enquanto grava, o áudio passa para o modo "tocar e gravar" (o modo de reprodução usado no silencioso bloqueia o microfone) e volta ao terminar.
+- **Testado** com uma gravação sintética do "Parabéns pra você" (com vibrato e cantada 20 cents acima) entrando como microfone: as 12 notas e o tom (Dó maior) saíram certos. Ainda falta testar com voz de verdade.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
@@ -75,7 +84,7 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - [x] **Etapa 4 — Progressões do samba.** I–VIm–IIm–V7, V7 do IV, II7–V7, ida ao relativo menor.
 - [ ] **Etapa 5 — Desenho dos acordes.** Violão e cavaquinho (afinação Ré-Sol-Si-Ré).
 - [ ] **Etapa 6 — Progresso e offline.** Acertos por grau salvos; app instalável e funcionando no modo avião.
-- [ ] **Etapa 7 — Cante e descubra: notas e tom.** Você canta, o app acha as notas da melodia, sugere 2–3 tons prováveis, você escolhe o tom e vê as notas transpostas.
+- [x] **Etapa 7 — Cante e descubra: notas e tom.** Você canta, o app acha as notas da melodia, sugere 2–3 tons prováveis, você escolhe o tom e vê as notas transpostas.
 - [ ] **Etapa 8 — Cante e descubra: acordes.** Sugestão de um acorde por compasso (rascunho para conferir de ouvido), mostrado no cavaquinho e no violão.
 
 ## Riscos e pontos de atenção

@@ -176,6 +176,23 @@ class MotorDeSom {
     return t
   }
 
+  /** Toca uma melodia (notas soltas, sem formar acorde). Devolve quando termina. */
+  tocarMelodia(notas: { midi: number; inicio: number; duracao: number }[]): number {
+    const ctx = this.ctx
+    if (!ctx) throw new Error('Chame iniciar() antes de tocar.')
+    const t0 = ctx.currentTime + 0.1
+    const amostras = this.amostras.get(this.instrumento)
+    let fim = t0
+    for (const nota of notas) {
+      const quando = t0 + nota.inicio
+      const duracao = Math.max(0.15, nota.duracao)
+      if (amostras) amostras.start({ note: nota.midi, time: quando, duration: duracao, velocity: 80 })
+      else this.cordaSintetizada(nota.midi, quando, duracao + 0.2)
+      fim = Math.max(fim, quando + duracao)
+    }
+    return fim
+  }
+
   /** Para tudo o que está tocando ou agendado (ex.: ao pular para a próxima rodada). */
   pararTudo() {
     for (const amostras of this.amostras.values()) amostras?.stop()
