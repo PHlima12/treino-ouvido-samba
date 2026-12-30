@@ -574,3 +574,44 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
 .posicoes code { font-size: 0.85rem; }
 .titulo-braco { margin-top: 0.6rem; }
 .trecho.escolhido { border-color: #a23b2a; background: #fff; }
+
+.minhas-musicas ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.minhas-musicas li { display: flex; gap: 0.4rem; }
+.abrir-musica {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #d8d1c2;
+  border-radius: 0.7rem;
+  background: #fbf9f4;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.nome-musica { font-weight: 700; color: #1f3a2e; }
+.detalhes-musica { font-size: 0.8rem; color: #6b6b63; }
+.apagar-musica { padding: 0 0.7rem; border: 1px solid #d8d1c2; border-radius: 0.7rem; background: #fff; cursor: pointer; }
+
+.salvar-musica { margin-top: 1rem; padding-top: 0.25rem; border-top: 1px solid #eee8dc; }
+.campo-nome {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #d8d1c2;
+  border-radius: 0.6rem;
+  background: #fbf9f4;
+  font: inherit;
+  font-size: 1rem;
+}
+.botao-principal:disabled { opacity: 0.75; cursor: default; }
+
+.karaoke { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.6rem; }
+.karaoke > div { display: flex; flex-direction: column; align-items: center; padding: 0.6rem; border-radius: 0.8rem; background: #f1ece1; }
+.rotulo-karaoke { font-size: 0.75rem; color: #6b6b63; text-transform: uppercase; letter-spacing: 0.04em; }
+.acorde-agora { font-size: 2.4rem; font-weight: 800; color: #c4570c; line-height: 1.15; }
+.acorde-proximo { font-size: 1.6rem; font-weight: 700; color: #6b6b63; line-height: 1.5; }
+.controles-voz { display: flex; gap: 0.5rem; align-items: center; }
+.controles-voz .botao-principal { margin: 0; }

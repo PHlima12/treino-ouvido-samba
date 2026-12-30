@@ -4,8 +4,9 @@ import { abertoDentroDeOutroApp, ajudaDoMicrofone, type AjudaDoMicrofone, type M
 /**
  * Grava a voz pelo microfone e mede a altura ~50 vezes por segundo.
  *
- * O áudio não é guardado nem enviado: cada pedacinho é analisado na hora,
- * no próprio celular, e só a altura (a nota) é guardada.
+ * Cada pedacinho é analisado na hora, no próprio celular. Se a pessoa quiser,
+ * a gravação da voz também fica guardada (só no celular, nunca é enviada),
+ * para ouvir de volta com os acordes em "Minhas músicas".
  */
 
 const TAMANHO_DA_JANELA = 2048
@@ -32,8 +33,24 @@ function navegadorAtual() {
   return { userAgent: navigator.userAgent, pontosDeToque: navigator.maxTouchPoints ?? 0 }
 }
 
+/** Formatos de áudio que cada navegador grava: o iPhone grava MP4; Chrome e Firefox, WebM. */
+const FORMATOS = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus']
+
+function formatoSuportado(): string | undefined {
+  if (typeof MediaRecorder === 'undefined') return undefined
+  return FORMATOS.find((f) => MediaRecorder.isTypeSupported?.(f))
+}
+
+export interface ResultadoDaGravacao {
+  quadros: Quadro[]
+  /** A gravação da voz (null se o navegador não sabe gravar). */
+  audio: Blob | null
+}
+
 export class Gravador {
   private ctx: AudioContext | null = null
+  private gravadorDeAudio: MediaRecorder | null = null
+  private pedacosDeAudio: Blob[] = []
   private stream: MediaStream | null = null
   private relogio: ReturnType<typeof setInterval> | null = null
   private quadros: Quadro[] = []
@@ -79,6 +96,21 @@ export class Gravador {
 
     const detectar = criarDetector(TAMANHO_DA_JANELA)
     const amostras = new Float32Array(TAMANHO_DA_JANELA)
+
+    // Grava também o áudio, se o navegador souber (para ouvir a voz de volta depois).
+    this.pedacosDeAudio = []
+    try {
+      if (typeof MediaRecorder !== 'undefined') {
+        const formato = formatoSuportado()
+        this.gravadorDeAudio = new MediaRecorder(this.stream, formato ? { mimeType: formato } : undefined)
+        this.gravadorDeAudio.ondataavailable = (e) => {
+          if (e.data.size > 0) this.pedacosDeAudio.push(e.data)
+        }
+        this.gravadorDeAudio.start(1000)
+      }
+    } catch {
+      this.gravadorDeAudio = null // sem gravação de áudio; as notas continuam funcionando
+    }
     const inicio = performance.now()
     this.quadros = []
 
@@ -95,16 +127,33 @@ export class Gravador {
     }, INTERVALO_MS)
   }
 
-  /** Para de gravar, desliga o microfone e devolve as medições. */
-  parar(): Quadro[] {
+  /** Para de gravar, desliga o microfone e devolve as medições e a gravação da voz. */
+  async parar(): Promise<ResultadoDaGravacao> {
     if (this.relogio) clearInterval(this.relogio)
     this.relogio = null
+
+    let audio: Blob | null = null
+    const gravador = this.gravadorDeAudio
+    this.gravadorDeAudio = null
+    if (gravador && gravador.state !== 'inactive') {
+      audio = await new Promise<Blob | null>((resolver) => {
+        gravador.onstop = () =>
+          resolver(this.pedacosDeAudio.length ? new Blob(this.pedacosDeAudio, { type: gravador.mimeType || 'audio/mp4' }) : null)
+        gravador.onerror = () => resolver(null)
+        try {
+          gravador.stop()
+        } catch {
+          resolver(null)
+        }
+      })
+    }
+
     this.stream?.getTracks().forEach((faixa) => faixa.stop())
     this.stream = null
     void this.ctx?.close()
     this.ctx = null
     const sessao = sessaoDeAudio()
     if (sessao) sessao.type = 'playback'
-    return this.quadros
+    return { quadros: this.quadros, audio }
   }
 }

@@ -1,16 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import type { NotaCantada } from '../canto/notasDoCanto'
 import { montarCifra, type LinhaDaCifra, type TrechoComAcorde } from './cifra'
-
-const CHAVE_DA_LETRA = 'treino-ouvido-samba:ultima-letra'
-
-function letraSalva(): string {
-  try {
-    return localStorage.getItem(CHAVE_DA_LETRA) ?? ''
-  } catch {
-    return ''
-  }
-}
+import type { AjustesDaCifra } from '../musicas/musicas'
 
 function LinhaDeAcordes({
   linha,
@@ -47,13 +38,19 @@ export default function CifraComLetra({
   notas,
   trechos,
   tom,
+  letra,
+  aoMudarLetra,
+  ajustes,
+  aoMudarAjustes,
 }: {
   notas: NotaCantada[]
   trechos: TrechoComAcorde[]
   tom: string
+  letra: string
+  aoMudarLetra: (letra: string) => void
+  ajustes: AjustesDaCifra
+  aoMudarAjustes: (ajustes: AjustesDaCifra) => void
 }) {
-  const [letra, setLetra] = useState(letraSalva)
-  const [ajustes, setAjustes] = useState<{ chave: string; valores: Record<number, number> }>({ chave: '', valores: {} })
   const [selecionado, setSelecionado] = useState<number | null>(null)
   const [copiado, setCopiado] = useState(false)
 
@@ -67,18 +64,13 @@ export default function CifraComLetra({
   const cifra = useMemo(() => montarCifra(letra, notas, trechos, tom, valores), [letra, notas, trechos, tom, valores])
 
   function mudarLetra(texto: string) {
-    setLetra(texto)
+    aoMudarLetra(texto)
     setSelecionado(null)
-    try {
-      localStorage.setItem(CHAVE_DA_LETRA, texto)
-    } catch {
-      // sem armazenamento: a letra vale só até fechar a página
-    }
   }
 
   function mover(passo: number) {
     if (selecionado === null) return
-    setAjustes({ chave: chaveDosAcordes, valores: { ...valores, [selecionado]: (valores[selecionado] ?? 0) + passo } })
+    aoMudarAjustes({ chave: chaveDosAcordes, valores: { ...valores, [selecionado]: (valores[selecionado] ?? 0) + passo } })
   }
 
   async function copiar() {

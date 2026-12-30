@@ -16,6 +16,17 @@ import Braco from './acordes/Braco'
 import { melodiaNoBraco } from './acordes/posicoes'
 import CifraComLetra from './cifra/CifraComLetra'
 import { useInstrumento } from './som/useEstadoDoSom'
+import MinhasMusicas from './musicas/MinhasMusicas'
+import VozComAcordes from './musicas/VozComAcordes'
+import {
+  nomeSugerido,
+  novoId,
+  obterGravacao,
+  pedirArmazenamentoPermanente,
+  salvarMusica,
+  type AjustesDaCifra,
+  type MusicaSalva,
+} from './musicas/musicas'
 
 type Fase = 'inicio' | 'gravando' | 'resultado'
 
@@ -58,9 +69,20 @@ export default function CantoView() {
   const instrumento = useInstrumento()
   // Nota da melodia selecionada para ver no braço.
   const [notaSelecionada, setNotaSelecionada] = useState(0)
+  // Letra e ajustes da cifra fazem parte da música (vão junto ao salvar).
+  const [letra, setLetra] = useState('')
+  const [ajustesDaCifra, setAjustesDaCifra] = useState<AjustesDaCifra>({ chave: '', valores: {} })
+  // Gravação da voz (da última gravação ou da música aberta).
+  const [gravacao, setGravacao] = useState<Blob | null>(null)
+  const [guardarVoz, setGuardarVoz] = useState(true)
+  // Música salva aberta (null = gravação nova, ainda não salva).
+  const [musicaAberta, setMusicaAberta] = useState<{ id: string; criadaEm: number } | null>(null)
+  const [nomeDaMusica, setNomeDaMusica] = useState('')
+  const [situacaoDoSalvamento, setSituacaoDoSalvamento] = useState<'nada' | 'salvando' | 'salvo' | 'erro'>('nada')
+  const [permanente, setPermanente] = useState<boolean | null>(null)
 
   // Se sair da aba no meio da gravação, desliga o microfone.
-  useEffect(() => () => void gravador.current?.parar(), [])
+  useEffect(() => () => void gravador.current?.parar().catch(() => undefined), [])
 
   async function gravar() {
     setErro(null)
@@ -87,9 +109,10 @@ export default function CantoView() {
     }
   }
 
-  function parar() {
-    const quadros = gravador.current?.parar() ?? []
+  async function parar() {
+    const atual = gravador.current
     gravador.current = null
+    const { quadros, audio } = atual ? await atual.parar() : { quadros: [], audio: null }
     const encontradas = segmentarNotas(quadros)
     const provaveis = estimarTons(encontradas)
     setNotas(encontradas)
@@ -99,8 +122,81 @@ export default function CantoView() {
     setBpm(estimarAndamento(encontradas))
     setTrocas({})
     setNotaSelecionada(0)
+    setGravacao(audio)
+    setAjustesDaCifra({ chave: '', valores: {} })
+    // Gravação nova: vira uma música nova (a letra continua, para regravar a mesma música).
+    setMusicaAberta(null)
+    setNomeDaMusica(nomeSugerido(provaveis[0] ?? null))
+    setSituacaoDoSalvamento('nada')
     setFase('resultado')
   }
+
+  async function abrirMusica(musica: MusicaSalva) {
+    motorDeSom.pararTudo()
+    ignorarProximaMudanca.current = true
+    setNotas(musica.notas)
+    setTons(musica.tonsProvaveis)
+    setTomCantado(musica.tomCantado)
+    setTonicaDestino(musica.tonicaDestino)
+    setBpm(musica.bpm)
+    setTemposPorCompasso(musica.temposPorCompasso)
+    setCompassosPorAcorde(musica.compassosPorAcorde)
+    setTrocas(musica.trocas)
+    setLetra(musica.letra)
+    setAjustesDaCifra(musica.ajustesDaCifra)
+    setNotaSelecionada(0)
+    setMusicaAberta({ id: musica.id, criadaEm: musica.criadaEm })
+    setNomeDaMusica(musica.nome)
+    setSituacaoDoSalvamento('salvo')
+    setGravacao(musica.temGravacao ? await obterGravacao(musica.id) : null)
+    setGuardarVoz(musica.temGravacao)
+    setFase('resultado')
+  }
+
+  async function salvar() {
+    if (!tomCantado) return
+    setSituacaoDoSalvamento('salvando')
+    const id = musicaAberta?.id ?? novoId()
+    try {
+      await salvarMusica(
+        {
+          id,
+          nome: nomeDaMusica.trim() || nomeSugerido(tomCantado),
+          criadaEm: musicaAberta?.criadaEm ?? Date.now(),
+          atualizadaEm: Date.now(),
+          notas,
+          tonsProvaveis: tons,
+          tomCantado,
+          tonicaDestino,
+          bpm,
+          temposPorCompasso,
+          compassosPorAcorde,
+          trocas,
+          letra,
+          ajustesDaCifra,
+          temGravacao: false,
+        },
+        // undefined = mantém a gravação já guardada; null = apaga
+        guardarVoz ? (gravacao ?? undefined) : null,
+      )
+      setMusicaAberta((m) => m ?? { id, criadaEm: Date.now() })
+      setSituacaoDoSalvamento('salvo')
+      setPermanente(await pedirArmazenamentoPermanente())
+    } catch {
+      setSituacaoDoSalvamento('erro')
+    }
+  }
+
+  // Qualquer mudança depois de salvar volta a pedir para salvar.
+  // (Ao abrir uma música, os ajustes mudam todos de uma vez: isso não conta como alteração.)
+  const ignorarProximaMudanca = useRef(true)
+  useEffect(() => {
+    if (ignorarProximaMudanca.current) {
+      ignorarProximaMudanca.current = false
+      return
+    }
+    setSituacaoDoSalvamento((s) => (s === 'salvo' ? 'nada' : s))
+  }, [tonicaDestino, bpm, temposPorCompasso, compassosPorAcorde, trocas, letra, ajustesDaCifra, tomCantado])
 
   function escolherTomCantado(tom: TomProvavel) {
     setTomCantado(tom)
@@ -177,11 +273,12 @@ export default function CantoView() {
             <li>Pode cantar com a letra. Cante devagar e segure um pouco cada nota.</li>
             <li>Cante num lugar silencioso, sem instrumento tocando junto.</li>
             <li>Vá até o fim da frase: a nota final ajuda a achar o tom.</li>
-            <li>A sua voz é analisada no próprio celular e não é gravada nem enviada.</li>
+            <li>A sua voz fica só no seu celular. Você escolhe se quer guardar a gravação.</li>
           </ul>
           <button type="button" className="botao-principal" onClick={gravar}>
             🎤 Gravar
           </button>
+          <MinhasMusicas aoAbrir={abrirMusica} />
         </>
       )}
 
@@ -434,12 +531,96 @@ export default function CantoView() {
                 notas={notas}
                 trechos={trechosDaCifra}
                 tom={tomCantado.modo === 'maior' ? tonicaDestino : `${tonicaDestino}m`}
+                letra={letra}
+                aoMudarLetra={setLetra}
+                ajustes={ajustesDaCifra}
+                aoMudarAjustes={setAjustesDaCifra}
               />
+
+              {gravacao && (
+                <>
+                  <h3 className="subtitulo-secao">Sua voz com os acordes</h3>
+                  <VozComAcordes
+                    audio={gravacao}
+                    trechos={trechos.map((t, i) => ({
+                      inicio: t.inicio,
+                      fim: t.fim,
+                      cifra: acordeDoTrecho(i).cifra,
+                      notas: acordeDoTrecho(i).notas,
+                    }))}
+                  />
+                </>
+              )}
+
+              <div className="salvar-musica">
+                <h3 className="subtitulo-secao">💾 {musicaAberta ? 'Música salva' : 'Salvar música'}</h3>
+                <label className="rotulo-letra" htmlFor="nome-da-musica">
+                  Nome
+                </label>
+                <input
+                  id="nome-da-musica"
+                  className="campo-nome"
+                  value={nomeDaMusica}
+                  onChange={(e) => {
+                    setNomeDaMusica(e.target.value)
+                    setSituacaoDoSalvamento((s) => (s === 'salvo' ? 'nada' : s))
+                  }}
+                  maxLength={80}
+                />
+                {gravacao && (
+                  <label className="alternar">
+                    <input
+                      type="checkbox"
+                      checked={guardarVoz}
+                      onChange={(e) => {
+                        setGuardarVoz(e.target.checked)
+                        setSituacaoDoSalvamento((s) => (s === 'salvo' ? 'nada' : s))
+                      }}
+                    />
+                    Guardar também a gravação da minha voz
+                  </label>
+                )}
+                <button
+                  type="button"
+                  className="botao-principal"
+                  onClick={salvar}
+                  disabled={situacaoDoSalvamento === 'salvando' || situacaoDoSalvamento === 'salvo'}
+                >
+                  {situacaoDoSalvamento === 'salvando'
+                    ? 'Salvando…'
+                    : situacaoDoSalvamento === 'salvo'
+                      ? '✅ Salva neste celular'
+                      : musicaAberta
+                        ? '💾 Salvar alterações'
+                        : '💾 Salvar música'}
+                </button>
+                {situacaoDoSalvamento === 'erro' && (
+                  <p className="erro" role="alert">
+                    Não foi possível salvar. Pode faltar espaço no celular: tente sem guardar a gravação da voz.
+                  </p>
+                )}
+                {situacaoDoSalvamento === 'salvo' && permanente === false && (
+                  <p className="explicacao pequena">
+                    No iPhone, adicione o app à tela de início (Compartilhar → Adicionar à Tela de Início). Sem isso, o
+                    Safari pode apagar as músicas salvas se o app ficar uns dias sem ser aberto.
+                  </p>
+                )}
+              </div>
             </>
           )}
 
           <button type="button" className="botao-secundario largura-total" onClick={gravar}>
             🎤 Gravar de novo
+          </button>
+          <button
+            type="button"
+            className="botao-secundario largura-total"
+            onClick={() => {
+              motorDeSom.pararTudo()
+              setFase('inicio')
+            }}
+          >
+            📂 Minhas músicas
           </button>
         </>
       )}
