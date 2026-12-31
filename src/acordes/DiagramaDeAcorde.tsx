@@ -43,7 +43,7 @@ export default function DiagramaDeAcorde({ desenho, cifra }: { desenho: Desenho;
   const textoDasCasas = desenho.casas.map((c) => (c === null ? 'x' : c)).join(' ')
   // Número do dedo em cada bolinha (como nas tabelas), quando bastam 4 dedos sem pestana.
   const dedos = temPestanaCalculada(desenho) ? null : dedosDaPegada(desenho.casas)
-  const ehPestanaInteira = !dedos && apertadas.length >= 3 && apertadas.every((c) => c === apertadas[0])
+  const ehPestanaInteira = !dedos && apertadas.length === desenho.casas.length && apertadas.every((c) => c === apertadas[0])
 
   return (
     <svg

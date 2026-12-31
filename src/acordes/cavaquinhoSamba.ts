@@ -258,7 +258,9 @@ export function dedosDaPegada(casas: (number | null)[]): (number | null)[] | nul
   const apertadas = casas.flatMap((c, i) => (c !== null && c > 0 ? [{ c, i }] : []))
   if (apertadas.length > 4) return null
   // Todas na mesma casa (ex.: A 2222): é pestana, com o indicador deitado.
-  if (apertadas.length >= 3 && apertadas.every((a) => a.c === apertadas[0].c)) return null
+  // (Só se TODAS as cordas estiverem nessa casa: com uma corda solta no meio, como
+  // no A7 2022, a pestana abafaria a corda solta, então são dedos separados.)
+  if (apertadas.length === casas.length && apertadas.every((a) => a.c === apertadas[0].c)) return null
   apertadas.sort((a, b) => a.c - b.c || a.i - b.i)
   const dedos: (number | null)[] = casas.map(() => null)
   apertadas.forEach(({ i }, n) => (dedos[i] = n + 1))

@@ -130,6 +130,10 @@ describe('dedos', () => {
     expect(dedosDaPegada([2, 2, 2, 2])).toBeNull()
   })
 
+  it('com corda solta no meio (A7 2022) não é pestana: dedos separados', () => {
+    expect(dedosDaPegada([2, 0, 2, 2])).toEqual([1, null, 2, 3])
+  })
+
   it('corda solta e abafada não levam dedo; violão com 5 apertadas não numera', () => {
     expect(dedosDaPegada([2, 0, 1, 2])).toEqual([2, null, 1, 3])
     expect(dedosDaPegada([1, 3, 3, 2, 1, 1])).toBeNull()

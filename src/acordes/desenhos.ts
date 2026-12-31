@@ -103,6 +103,8 @@ function tocaAbertoNoViolao(chromas: number[]): boolean {
 }
 
 const memoria = new Map<string, Desenho[]>()
+/** Quantas posições diferentes de um acorde guardar (para ir trocando com um toque). */
+export const MAXIMO_DE_POSICOES = 6
 
 const casaInicialDe = (casas: (number | null)[]) => {
   const apertadas = casas.filter((c): c is number => c !== null && c > 0)
@@ -124,21 +126,16 @@ export function desenhosDoAcorde(notas: string[], instrumento: Instrumento, esse
   // Cavaquinho, acordes maiores, menores e com sétima: as pegadas do samba
   // (as das tabelas de sequência), e não as calculadas.
   const qualidade = instrumento === 'cavaquinho' ? qualidadeDoCavaco(notas) : null
+  // (As outras posições vêm da busca abaixo e entram depois destas.)
+  const pegadasDoSamba: Desenho[] = []
   if (qualidade !== null) {
-    const pegadas: Desenho[] = []
     const exigidas = (essenciais ?? []).map((n) => Note.chroma(n)!)
     const cordasDoCavaco = AFINACOES.cavaquinho.cordas
     for (const casas of pegadasDoAcorde(notas[0], qualidade)) {
       const tocadas = casas.map((c, i) => (cordasDoCavaco[i] + c) % 12)
       if (!exigidas.every((e) => tocadas.includes(e))) continue
       const inicio = Math.min(...casas.filter((c) => c > 0).concat([99]))
-      const casaInicial = inicio === 99 ? 0 : inicio
-      if (pegadas.some((p) => Math.abs(p.casaInicial - casaInicial) < 3)) continue
-      pegadas.push({ casas, casaInicial })
-    }
-    if (pegadas.length) {
-      memoria.set(chave, pegadas)
-      return pegadas.slice(0, quantos)
+      pegadasDoSamba.push({ casas, casaInicial: inicio === 99 ? 0 : inicio })
     }
   }
 
@@ -208,14 +205,23 @@ export function desenhosDoAcorde(notas: string[], instrumento: Instrumento, esse
     buscar(0)
   }
 
-  // O melhor de cada região do braço (posições a pelo menos 3 casas de distância).
+  // O melhor de cada região do braço: primeiro as pegadas das tabelas (cavaquinho),
+  // depois as encontradas na busca (no cavaquinho, só as fechadas, como nas tabelas).
   encontrados.sort((a, b) => a.custo - b.custo)
+  const candidatos: Desenho[] = [
+    ...pegadasDoSamba,
+    ...encontrados
+      .filter((e) => instrumento !== 'cavaquinho' || pegadasDoSamba.length === 0 || e.casas.every((c) => c !== 0))
+      .map((e) => ({ casas: e.casas, casaInicial: casaInicialDe(e.casas) })),
+  ]
   const escolhidos: Desenho[] = []
-  for (const candidato of encontrados) {
-    const inicio = casaInicialDe(candidato.casas)
-    if (escolhidos.some((e) => Math.abs(e.casaInicial - inicio) < 3)) continue
-    escolhidos.push({ casas: candidato.casas, casaInicial: inicio })
-    if (escolhidos.length >= 4) break
+  for (const candidato of candidatos) {
+    const chaveDasCasas = candidato.casas.join(',')
+    if (escolhidos.some((e) => e.casas.join(',') === chaveDasCasas)) continue
+    // posições em regiões diferentes do braço (pelo menos 2 casas de distância)
+    if (escolhidos.some((e) => Math.abs(e.casaInicial - candidato.casaInicial) < 2)) continue
+    escolhidos.push(candidato)
+    if (escolhidos.length >= MAXIMO_DE_POSICOES) break
   }
   memoria.set(chave, escolhidos)
   return escolhidos.slice(0, quantos)

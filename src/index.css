@@ -680,3 +680,6 @@ details.cartao[open] summary { margin-bottom: 0.75rem; }
 .seis-cordas .mapa-do-braco { gap: 0.3rem 0.15rem; }
 .seis-cordas .nota-do-mapa { width: 2.25rem; height: 2.25rem; font-size: 0.8rem; }
 .seis-cordas .nota-do-mapa.acidente { width: 2rem; height: 2rem; font-size: 0.55rem; }
+
+.contador-de-posicoes { margin-top: 0.15rem; font-size: 0.68rem; color: #6b6b63; }
+.contador-de-posicoes.fora-do-padrao { color: #c4570c; font-weight: 700; }

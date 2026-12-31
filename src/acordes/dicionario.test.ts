@@ -64,7 +64,7 @@ describe('todos os acordes do dicionário', () => {
           }
           // outras posições ficam em regiões diferentes do braço
           for (let i = 1; i < desenhos.length; i++) {
-            for (let j = 0; j < i; j++) expect(Math.abs(desenhos[i].casaInicial - desenhos[j].casaInicial)).toBeGreaterThanOrEqual(3)
+            for (let j = 0; j < i; j++) expect(Math.abs(desenhos[i].casaInicial - desenhos[j].casaInicial)).toBeGreaterThanOrEqual(2)
           }
         }
       }

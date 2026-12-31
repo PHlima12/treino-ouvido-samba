@@ -1,8 +1,7 @@
 import { campoHarmonico, paraExibir, type Modo } from '../teoria/campoHarmonico'
-import { motorDeSom } from '../som/motorDeSom'
 import { useInstrumento } from '../som/useEstadoDoSom'
-import { alturasDoDesenho, desenharAcorde, desenhoEmTexto } from './desenhos'
-import DiagramaDeAcorde from './DiagramaDeAcorde'
+import { desenharAcorde } from './desenhos'
+import AcordeQueMuda from './AcordeQueMuda'
 
 /**
  * Os 7 acordes do campo harmônico de um tom, na ordem (I, IIm, IIIm...),
@@ -20,23 +19,13 @@ export default function SequenciaDoTom({ tonica, modo, tetrade }: { tonica: stri
         const cifra = tetrade ? acorde.cifraTetrade : acorde.cifraTriade
         const desenho = desenharAcorde(notas, instrumento)
         return (
-          <li key={acorde.posicao} className="trecho">
-            <button
-              type="button"
-              className="acorde-do-trecho"
-              aria-label={`Ouvir ${cifra}`}
-              onClick={async () => {
-                if (!desenho) return
-                await motorDeSom.iniciar()
-                motorDeSom.pararTudo()
-                motorDeSom.tocarAlturas(alturasDoDesenho(desenho, instrumento))
-              }}
-            >
-              <span className="grau-da-sequencia">{paraExibir(tetrade ? acorde.grauTetrade : acorde.grauTriade)}</span>
-              <span className="cifra-grande">{paraExibir(cifra)}</span>
-              {desenho && <DiagramaDeAcorde desenho={desenho} cifra={cifra} />}
-              {desenho && <span className="desenho-texto">{desenhoEmTexto(desenho)}</span>}
-            </button>
+          <li key={`${tonica}-${modo}-${tetrade}-${instrumento}-${acorde.posicao}`} className="trecho">
+            <AcordeQueMuda
+              cifra={cifra}
+              subtitulo={paraExibir(tetrade ? acorde.grauTetrade : acorde.grauTriade)}
+              notas={notas}
+              padrao={desenho}
+            />
           </li>
         )
       })}

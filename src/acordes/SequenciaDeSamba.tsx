@@ -1,8 +1,7 @@
-import { paraExibir } from '../teoria/campoHarmonico'
 import { motorDeSom } from '../som/motorDeSom'
 import { useInstrumento } from '../som/useEstadoDoSom'
-import { alturasDoDesenho, desenharAcorde, desenhoEmTexto, type Desenho } from './desenhos'
-import DiagramaDeAcorde from './DiagramaDeAcorde'
+import { desenharAcorde, type Desenho } from './desenhos'
+import AcordeQueMuda from './AcordeQueMuda'
 import { notasDoAcorde, pegadasDaSequenciaDoTom, sequenciaDoTom } from './cavaquinhoSamba'
 
 const LINHAS = [
@@ -27,18 +26,11 @@ export default function SequenciaDeSamba({ tonica }: { tonica: string }) {
         }))
       : acordes.map((a) => desenharAcorde(notasDoAcorde(a.fundamental, a.qualidade), 'violao'))
 
-  async function ouvir(desenho: Desenho | null) {
-    if (!desenho) return
-    await motorDeSom.iniciar()
-    motorDeSom.pararTudo()
-    motorDeSom.tocarAlturas(alturasDoDesenho(desenho, instrumento))
-  }
-
   async function ouvirLinha(linha: number) {
     await motorDeSom.iniciar()
     motorDeSom.pararTudo()
-    const daLinha = acordes.map((a, i) => ({ a, d: desenhos[i] })).filter(({ a }) => a.linha === linha)
-    motorDeSom.tocarSequencia(daLinha.map(({ a }) => notasDoAcorde(a.fundamental, a.qualidade)), 1.2)
+    const daLinha = acordes.filter((a) => a.linha === linha)
+    motorDeSom.tocarSequencia(daLinha.map((a) => notasDoAcorde(a.fundamental, a.qualidade)), 1.2)
   }
 
   return (
@@ -57,13 +49,13 @@ export default function SequenciaDeSamba({ tonica }: { tonica: string }) {
           <ol className="trechos quatro-colunas">
             {acordes.map((a, i) =>
               a.linha !== linha.numero ? null : (
-                <li key={i} className="trecho">
-                  <button type="button" className="acorde-do-trecho" aria-label={`Ouvir ${a.cifra}`} onClick={() => ouvir(desenhos[i])}>
-                    <span className="cifra-grande">{paraExibir(a.cifra)}</span>
-                    <span className="grau-pequeno">{a.grau}</span>
-                    {desenhos[i] && <DiagramaDeAcorde desenho={desenhos[i]!} cifra={a.cifra} />}
-                    {desenhos[i] && <span className="desenho-texto">{desenhoEmTexto(desenhos[i]!)}</span>}
-                  </button>
+                <li key={`${tonica}-${instrumento}-${i}`} className="trecho">
+                  <AcordeQueMuda
+                    cifra={a.cifra}
+                    subtitulo={a.grau}
+                    notas={notasDoAcorde(a.fundamental, a.qualidade)}
+                    padrao={desenhos[i]}
+                  />
                 </li>
               ),
             )}

@@ -4,6 +4,7 @@ import { nomeEmPortugues, paraExibir } from './teoria/campoHarmonico'
 import { FUNCAO_DO_INTERVALO, FUNDAMENTAIS, montarAcorde, TIPOS_DE_ACORDE, type AcordeDoDicionario, type Nivel } from './acordes/tipos'
 import { AFINACOES, alturasDoDesenho, desenhoEmTexto, desenhosDoAcorde } from './acordes/desenhos'
 import DiagramaDeAcorde from './acordes/DiagramaDeAcorde'
+import AcordeQueMuda from './acordes/AcordeQueMuda'
 import Braco, { type MarcaNoBraco } from './acordes/Braco'
 import { motorDeSom, type Instrumento } from './som/motorDeSom'
 import { useInstrumento } from './som/useEstadoDoSom'
@@ -181,17 +182,16 @@ export default function DicionarioView() {
             {acordes
               .filter((a) => a.tipo.nivel === nivel)
               .map((acorde) => {
-                const d = desenhosDoAcorde(acorde.notas, instrumento, acorde.essenciais)[0]
                 return (
-                  <li key={acorde.tipo.id} className={`trecho ${acorde.tipo.id === escolhido.tipo.id ? 'escolhido' : ''}`}>
-                    <button type="button" className="acorde-do-trecho" onClick={() => escolher(acorde.tipo.id)}>
-                      <span className="cifra-grande">{paraExibir(acorde.cifra)}</span>
-                      <span className="grau-pequeno">{acorde.tipo.nome}</span>
-                      {d && <DiagramaDeAcorde desenho={d} cifra={acorde.cifra} />}
-                      {d && <span className="desenho-texto">{desenhoEmTexto(d)}</span>}
-                    </button>
-                    <button type="button" className="botao-troca" onClick={() => ouvir(acorde)} aria-label={`Ouvir ${acorde.cifra}`}>
-                      ▶ ouvir
+                  <li key={`${fundamental}-${instrumento}-${acorde.tipo.id}`} className={`trecho ${acorde.tipo.id === escolhido.tipo.id ? 'escolhido' : ''}`}>
+                    <AcordeQueMuda
+                      cifra={acorde.cifra}
+                      subtitulo={acorde.tipo.nome}
+                      notas={acorde.notas}
+                      essenciais={acorde.essenciais}
+                    />
+                    <button type="button" className="botao-troca" onClick={() => escolher(acorde.tipo.id)}>
+                      ver no braço
                     </button>
                   </li>
                 )

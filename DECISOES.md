@@ -177,6 +177,12 @@ Ficam para depois: **B** (o app ouve você tocar pelo microfone) e **C** (analis
 - **Aba Campo:** em tom maior, mostra também a sequência de 3 linhas com os desenhos.
 - **Notas no braço** (aba Acordes): mapa de todas as notas da corda solta até a 12ª casa, no cavaquinho e no violão, como nas tabelas "Notas no braço": naturais em destaque, sustenidos/bemóis com os dois nomes, marcas na 5ª, 7ª, 9ª e 12ª casa; tocando na nota, ela soa.
 
+### Tocar no acorde troca de posição
+
+- Nos cartões de acorde (sequência e tipos de acorde na aba Acordes, e na aba Campo), o primeiro toque toca a posição padrão; cada toque seguinte mostra e toca o mesmo acorde em outro lugar do braço, até voltar à padrão. Um contador mostra "padrão 1/3", "posição 2/3"...
+- Cada acorde guarda até 6 posições, a pelo menos 2 casas de distância uma da outra: primeiro as pegadas das tabelas, depois outras encontradas pela busca (no cavaquinho, só fechadas). Ex.: C no cavaco 2012 → 5555 → 10-9-8-10; no violão x32010 → x35553 → 875558 → 8-10-10-9-8-8.
+- Pestana só quando todas as cordas estão na mesma casa (A 2222). Com corda solta no meio (A7 2022), dedos separados.
+
 **Não precisa de:** servidor, banco de dados, login, LGPD (nenhum dado pessoal sai do aparelho).
 
 ## Plano por etapas
